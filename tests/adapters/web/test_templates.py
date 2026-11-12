@@ -148,7 +148,7 @@ class TestTemplates(unittest.TestCase):
         self.assertIn("of 2 without listed errors", html)
         self.assertIn("Constraint check names only one file per error", html)
         self.assertIn(">not configured</span>", html)
-        self.assertIn("· 1 not configured", html)
+        self.assertIn("<dt>Not configured</dt><dd>1</dd>", html)
 
     def test_every_chart_kind_renders(self) -> None:
         share = ("Value", "Count", "Share (%)")

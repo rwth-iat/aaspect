@@ -30,7 +30,13 @@
 <header class="report-head">
   <h1>Report</h1>
   {% set uploaded = report.files | length %}
-  <p class="meta">{{ uploaded }} uploaded file{{ "s" if uploaded != 1 }} · {{ report.sections | selectattr("status.value", "equalto", "completed") | list | length }}/{{ report.sections | length }} steps completed{% set off = report.sections | selectattr("status.value", "equalto", "not_configured") | list | length %}{% if off %} · {{ off }} not configured{% endif %} · AASpect {{ report.aaspect_version }}</p>
+  {% set off = report.sections | selectattr("status.value", "equalto", "not_configured") | list | length %}
+  <dl class="title-block">
+    <div><dt>Uploaded file{{ "s" if uploaded != 1 }}</dt><dd>{{ uploaded }}</dd></div>
+    <div><dt>Steps completed</dt><dd>{{ report.sections | selectattr("status.value", "equalto", "completed") | list | length }} of {{ report.sections | length }}</dd></div>
+    {% if off %}<div><dt>Not configured</dt><dd>{{ off }}</dd></div>{% endif %}
+    <div><dt>AASpect</dt><dd>{{ report.aaspect_version }}</dd></div>
+  </dl>
 </header>
 {% if not report.finished %}
 <p class="hint print-only">The analysis had not finished when this was printed.</p>

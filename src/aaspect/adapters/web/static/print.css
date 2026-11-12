@@ -3,7 +3,7 @@
 @page {
   size: A4;
   margin: 15mm 12mm 18mm;
-  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #5d6b7a; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #56636b; }
 }
 html { font-size: 9pt; }
 body { background: #ffffff; }
@@ -44,3 +44,8 @@ span.meter.conformance .meter-fill { background: var(--ok); }
 div.stack { display: flex; height: 1.1rem; }
 div.stack > span { display: block; }
 .score-counts { grid-column: 1 / span 3; }
+/* The title block is one short row: a flex row prints it as on screen. */
+.report-head, .title-block { display: flex; }
+.report-head h1 { flex: 1; }
+.title-block { flex: 2; }
+.title-block > div { flex: 1; }
