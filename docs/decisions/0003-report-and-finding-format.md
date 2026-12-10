@@ -89,6 +89,14 @@ green. The analysis knows each of these facts, so it states them:
 
 The JSON download carries all four (format version 3).
 
+**Problems before statistics** (amended 2026-12-10). The app layer fixes the order of
+the sections, whatever order the steps run in: schema check, lint, metamodel
+constraints, template conformance, then analytics. Inside a section, the web page and
+the PDF show the findings first and the tables after them; the web page folds the
+tables once the section has findings. A reader who opens a report to learn what is
+wrong reaches it first. The blocks themselves keep the order the analysis gives them,
+and the JSON download keeps it too.
+
 The types are pure dataclasses in `domain`. JSON, HTML and PDF are produced from them by
 adapters. A third block kind needs a change to this ADR.
 
