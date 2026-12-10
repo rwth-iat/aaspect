@@ -7,7 +7,7 @@
 }
 html { font-size: 9pt; }
 body { background: #ffffff; }
-.appbar, .sidebar, .show-more, .top-jump, .screen-only, .running, noscript { display: none !important; }
+.appbar, .sidebar, .show-more, .screen-only, .running, noscript { display: none !important; }
 /* The PDF renderer lays out a grid that spans pages in time growing with the square of
    its rows (four 200-row bar charts: 35 s), so every long container stacks as blocks. */
 main.dashboard { display: block; min-height: 0; }
@@ -22,7 +22,6 @@ h2, h3, summary { break-after: avoid; }
 /* Rows a browser folded behind "Show all" print anyway. */
 tr.extra { display: table-row !important; }
 li.extra { display: list-item !important; }
-.top-message { display: none; }
 .print-only { display: block; }
 /* A scroll box on paper cuts off the columns past its edge; wrap them instead. */
 .table-wrap { overflow: visible; }

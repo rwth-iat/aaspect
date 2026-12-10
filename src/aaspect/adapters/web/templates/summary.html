@@ -1,5 +1,5 @@
 {% set failing = summary.failing | length %}
-{# One colour per analysis, the same in tiles, pills and cards. #}
+{# One colour per analysis, the same in pills and sections. #}
 {% set hue = namespace(of={}) %}
 {% for tally in summary.sections %}{% set _ = hue.of.update({tally.title: loop.index0 % 6 + 1}) %}{% endfor %}
 <section class="panel summary" id="summary" aria-label="Summary">
@@ -23,28 +23,32 @@
     </div>
   </div>
 
-  <div class="scorecard" title="Counts of findings: one finding groups every place where one rule fails">
-    {% for tally in summary.sections %}
-    <a class="score hue-{{ hue.of[tally.title] }}" href="#section-{{ tally.key }}">
-      <span class="score-title"><span class="dot status-{{ tally.status.value }}" aria-hidden="true"></span>{{ tally.title }}</span>
-      {% if tally.status.value == "completed" %}
-      <span class="chips">
-        <span class="chip chip-error{{ " zero" if not tally.errors }}">{{ tally.errors }} error{{ "s" if tally.errors != 1 }}</span>
-        <span class="chip chip-warning{{ " zero" if not tally.warnings }}">{{ tally.warnings }} warning{{ "s" if tally.warnings != 1 }}</span>
-        <span class="chip chip-info{{ " zero" if not tally.notes }}">{{ tally.notes }} note{{ "s" if tally.notes != 1 }}</span>
-      </span>
-      {% else %}
-      <span class="status status-{{ tally.status.value }}">{{ tally.status.value | replace("_", " ") }}</span>
-      {% endif %}
-    </a>
-    {% endfor %}
+  {# Counts of findings, as the sidebar shows them: one finding groups every place where a rule fails. #}
+  <div class="table-wrap tally-wrap">
+  <table class="tally">
+    <thead><tr><th>Analysis</th><th class="number">Errors</th><th class="number">Warnings</th><th class="number">Notes</th></tr></thead>
+    <tbody>
+      {% for tally in summary.sections %}
+      <tr>
+        <td>{% if export is defined %}{{ tally.title }}{% else %}<a href="#section-{{ tally.key }}">{{ tally.title }}</a>{% endif %}</td>
+        {% if tally.status.value == "completed" %}
+        {% for count in (tally.errors, tally.warnings, tally.notes) %}
+        <td class="number{{ " zero" if not count }}{{ " has-errors" if count and loop.first }}">{{ count }}</td>
+        {% endfor %}
+        {% else %}
+        <td class="number" colspan="3"><span class="status status-{{ tally.status.value }}">{{ tally.status.value | replace("_", " ") }}</span></td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
   </div>
 
   {% if summary.failing %}
-  <h3>Files with errors <span class="hint">error locations per analysis<span class="screen-only"> · click a file to see what is wrong in it</span></span></h3>
+  <h3>Files with errors <span class="hint">counted per location, so one finding can count several times<span class="screen-only"> · click a file to see what is wrong in it</span></span></h3>
   <div class="table-wrap">
   <table class="files">
-    <thead><tr><th>File</th><th>Errors by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>
+    <thead><tr><th>File</th><th>Error locations by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>
     <tbody data-collapse>
       {% for issues in summary.failing[:max_rows] %}
       <tr>
@@ -60,24 +64,4 @@
   {% if failing > max_rows %}<p class="more">{{ failing - max_rows }} more files in the JSON download.</p>{% endif %}
   {% endif %}
 
-  {% if summary.top_rules %}
-  <h3>Most frequent problems</h3>
-  <ul class="top-rules">
-    {% for rule in summary.top_rules %}
-    <li>
-      <details class="top-card hue-{{ hue.of.get(rule.section, 6) }} severity-{{ rule.severity.value }}">
-        <summary>
-          <span class="top-section">{{ rule.section }}</span>
-          <span class="top-head"><span class="sev">{{ rule.severity.value }}</span> <code>{{ rule.rule_id }}</code></span>
-          <span class="top-message">{{ rule.message }}</span>
-          <span class="top-where"><span><b>{{ rule.places }}</b> location{{ "s" if rule.places != 1 }}</span><span><b>{{ rule.files }}</b> file{{ "s" if rule.files != 1 }}</span></span>
-        </summary>
-        <p class="top-full">{{ rule.message }}</p>
-        <a class="top-jump" href="#section-{{ (summary.sections | selectattr("title", "equalto", rule.section) | first).key }}">Go to {{ rule.section }}</a>
-      </details>
-    </li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  <p class="hint">Counted from the listed locations; the JSON download has every one.</p>
 </section>
