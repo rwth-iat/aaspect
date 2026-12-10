@@ -299,12 +299,14 @@ meter::-moz-meter-bar { background: var(--accent); border-radius: 0; }
 .group > summary:hover { background: var(--raised); }
 .group[open] > summary { border-bottom: 1px solid var(--border); }
 .group-message { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.group[open] > summary .group-message { white-space: normal; }
-.group > .message, .group > .locations, .group > .more { margin: 0.6rem 0.9rem; }
+/* Open, the summary line is the only place the message shows, so it wraps in full. */
+.group[open] > summary .group-message, .finding[open] > summary .group-message {
+  white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.group > .locations, .group > .more { margin: 0.6rem 0.9rem; }
 .group .finding { margin: 0; border-bottom: 1px solid var(--border); }
 .group .finding > summary { cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; padding: 0.4rem 0.9rem 0.4rem 1.5rem; font-size: 0.875rem; }
-.group .finding > .message, .group .finding > .locations, .group .finding > .more { margin: 0.4rem 0.9rem 0.6rem 1.5rem; }
-.message { margin: 0.5rem 0; overflow-wrap: anywhere; max-width: 90ch; }
+.group .finding > .locations, .group .finding > .more { margin: 0.4rem 0.9rem 0.6rem 1.5rem; }
 .locations { max-height: 16rem; overflow-y: auto; }
 .locations table { font-size: 0.8125rem; }
 
