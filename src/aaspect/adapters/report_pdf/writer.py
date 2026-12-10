@@ -5,6 +5,7 @@ needs over a gigabyte, so each export runs in a process of its own, killed when 
 exceeds its time or memory, and only a few run at once.
 """
 
+import ctypes
 import math
 import multiprocessing
 import resource
@@ -131,6 +132,9 @@ def _serve(connection: Connection, memory: int, cpu_seconds: int) -> None:
     # thread cannot get its stack. Made before the memory limit and the document, the
     # map's thread always starts.
     font_config = FontConfiguration()
+    # SIGXCPU dumps core by default: each slow export would leave the uploaded data
+    # in a core file, tens of MB, on the server's disk.
+    _not_dumpable()
     resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
     # SIGXCPU at the soft limit tells the parent the time is up. It also ends the child if
     # the server dies without killing it; the hard limit kills it if SIGXCPU did not.
@@ -145,3 +149,12 @@ def _serve(connection: Connection, memory: int, cpu_seconds: int) -> None:
         font_config=font_config, finisher=_anonymous
     )
     connection.send_bytes(pdf or b"")
+
+
+_PR_SET_DUMPABLE = 4
+
+
+def _not_dumpable() -> None:
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(_PR_SET_DUMPABLE, 0, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE) failed")
