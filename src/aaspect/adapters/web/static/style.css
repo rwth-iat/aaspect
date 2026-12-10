@@ -374,8 +374,12 @@ table.matrix td.number { width: 7rem; }
 .heat-4 { background: color-mix(in srgb, var(--error) 58%, transparent); color: var(--text); font-weight: 700; }
 
 /* File page */
-.file-name { font-size: 1.4rem; overflow-wrap: anywhere; margin: 0.2rem 0; }
-.file-head .pills { margin: 0.5rem 0 0; }
+/* A file name can be long: it gets the wider cell and wraps anywhere. */
+.file-head { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.report-head h1.file-name { font-size: 1.6rem; overflow-wrap: anywhere; }
+@media screen and (max-width: 52rem) {
+  .file-head { grid-template-columns: 1fr; }
+}
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .section-head h2 { margin: 0; font-size: 1.3rem; }
 table.files td.file a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }

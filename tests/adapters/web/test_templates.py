@@ -212,8 +212,8 @@ class TestTemplates(unittest.TestCase):
             max_rows=200,
             max_locations=20,
         )
-        self.assertIn("No errors listed for this file so far", html)
-        self.assertIn("the analysis is still running", html)
+        self.assertIn("<dt>Error locations</dt><dd>0</dd>", html)
+        self.assertIn("The analysis is still running.", html)
         self.assertIn("Not run yet.", html)
 
     def test_every_section_folds_and_starts_open(self) -> None:

@@ -11,7 +11,11 @@
 <div class="content">
 <header class="report-head">
   <h1>Files</h1>
-  <p class="meta">{{ report.files | length }} uploaded file{{ "s" if report.files | length != 1 }} · {{ summary.failing | length }} with errors · {{ summary.passing }} without</p>
+  <dl class="title-block">
+    <div><dt>Uploaded</dt><dd>{{ report.files | length }}</dd></div>
+    <div><dt>With errors</dt><dd>{{ summary.failing | length }}</dd></div>
+    <div><dt>Without errors</dt><dd>{{ summary.passing }}</dd></div>
+  </dl>
 </header>
 <section class="panel">
   <form class="file-filter" method="get" action="/reports/{{ key }}/files">

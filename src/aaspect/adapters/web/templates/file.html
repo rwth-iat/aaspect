@@ -21,17 +21,17 @@
 
 <div class="content">
 <header class="report-head file-head">
-  <p class="meta">File {{ index + 1 }} of {{ report.files | length }}
-    {% if index > 0 %}· <a href="/reports/{{ key }}/files/{{ index - 1 }}">previous</a>{% endif %}
-    {% if index + 1 < report.files | length %}· <a href="/reports/{{ key }}/files/{{ index + 1 }}">next</a>{% endif %}</p>
   <h1 class="file-name">{{ file }}</h1>
-  <p class="meta">{% if ns.total %}{{ ns.total }} error location{{ "s" if ns.total != 1 }}{% elif report.finished and summary.complete %}No errors listed for this file{% else %}No errors listed for this file so far{% endif %}
-    {% if not report.finished %} · the analysis is still running{% elif not summary.complete %} · not every analysis completed{% endif %}</p>
-  {% if summary.unlisted and not ns.total %}<p class="hint">{{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so this file may hold content with errors listed under another file.</p>{% endif %}
-  {% if ns.total %}
-  <p class="pills">{% for section in sections %}{% if ns.errors[section.key] %}<span class="pill">{{ section.title }} <b>{{ ns.errors[section.key] }}</b></span>{% endif %}{% endfor %}</p>
-  {% endif %}
+  <dl class="title-block">
+    <div><dt>File</dt><dd>{{ index + 1 }} of {{ report.files | length }}</dd></div>
+    <div><dt>Error locations</dt><dd>{{ ns.total }}</dd></div>
+  </dl>
 </header>
+{% if index > 0 or index + 1 < report.files | length %}
+<p class="meta">{% if index > 0 %}<a href="/reports/{{ key }}/files/{{ index - 1 }}">Previous file</a>{% endif %}{% if index > 0 and index + 1 < report.files | length %} · {% endif %}{% if index + 1 < report.files | length %}<a href="/reports/{{ key }}/files/{{ index + 1 }}">Next file</a>{% endif %}</p>
+{% endif %}
+{% if not report.finished %}<p class="running">● The analysis is still running.</p>{% elif not summary.complete %}<p class="hint">Not every analysis completed.</p>{% endif %}
+{% if summary.unlisted and not ns.total %}<p class="hint">{{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so this file may hold content with errors listed under another file.</p>{% endif %}
 
 {% for section in sections %}
 <section class="panel section" id="section-{{ section.key }}">
