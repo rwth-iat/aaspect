@@ -13,7 +13,6 @@ from aaspect.domain.blocks import Finding, Severity
 from aaspect.domain.per_file import Owners
 from aaspect.domain.report import Report, Section, SectionStatus
 
-_TOP_RULES = 6
 _DONE = (SectionStatus.COMPLETED, SectionStatus.NOT_CONFIGURED)
 
 
@@ -43,22 +42,11 @@ class SectionTally:
 
 
 @dataclass(frozen=True, slots=True)
-class RuleTally:
-    section: str
-    rule_id: str
-    severity: Severity
-    message: str
-    places: int
-    files: int
-
-
-@dataclass(frozen=True, slots=True)
 class Summary:
     files: int
     # Most errors first.
     failing: tuple[FileIssues, ...]
     sections: tuple[SectionTally, ...]
-    top_rules: tuple[RuleTally, ...]
     # True once every analysis has completed or is switched off: a skipped or failed one
     # proves nothing.
     complete: bool
@@ -90,14 +78,10 @@ def summarize(report: Report) -> Summary:
         ),
         key=lambda issues: (-issues.total, issues.file),
     )
-    rules = sorted(
-        tally.rules, key=lambda rule: (rule.severity is not Severity.ERROR, -rule.places)
-    )
     return Summary(
         files=len(report.files),
         failing=tuple(failing),
         sections=sections,
-        top_rules=tuple(rules[:_TOP_RULES]),
         complete=all(section.status in _DONE for section in report.sections),
         unplaced=tally.unplaced,
         unlisted=tuple(
@@ -113,7 +97,6 @@ class _Tally:
         self._owners = owners
         self.errors: defaultdict[str, Counter[str]] = defaultdict(Counter)
         self.warnings: Counter[str] = Counter()
-        self.rules: list[RuleTally] = []
         self.unplaced = 0
 
     def add(self, section: Section) -> SectionTally:
@@ -136,21 +119,9 @@ class _Tally:
             for file in (self._owners.of(location.file) for location in finding.locations)
             if file is not None
         ]
-        if finding.severity is Severity.INFO:
-            return
         if finding.severity is Severity.ERROR:
             self.unplaced += not named
             for file, places in Counter(named).items():
                 self.errors[file][section] += places
-        else:
+        elif finding.severity is Severity.WARNING:
             self.warnings.update(named)
-        self.rules.append(
-            RuleTally(
-                section,
-                finding.rule_id,
-                finding.severity,
-                finding.message,
-                len(finding.locations),
-                len(set(named)),
-            )
-        )

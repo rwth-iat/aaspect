@@ -53,21 +53,6 @@ class TestSummarize(unittest.TestCase):
         self.assertEqual(summary.passing, 3)
         tally = summary.sections[0]
         self.assertEqual((tally.errors, tally.warnings, tally.notes), (0, 1, 1))
-        self.assertEqual([rule.rule_id for rule in summary.top_rules], ["id-collision"])
-        self.assertEqual(summary.top_rules[0].files, 1)
-
-    def test_errors_rank_above_warnings_in_top_rules(self) -> None:
-        section = Section(
-            "schema",
-            "Schema check",
-            SectionStatus.COMPLETED,
-            (
-                Finding("many", Severity.WARNING, "m", _at(*["a.json"] * 9)),
-                Finding("few", Severity.ERROR, "m", _at("c.xml")),
-            ),
-        )
-        rules = summarize(_report(section)).top_rules
-        self.assertEqual([rule.rule_id for rule in rules], ["few", "many"])
 
     def test_parts_count_for_their_package_and_unknown_files_not(self) -> None:
         section = Section(
