@@ -48,3 +48,16 @@ div.stack > span { display: block; }
 .report-head h1 { flex: 1; }
 .title-block { flex: 2; }
 .title-block > div { flex: 1; }
+/* The PDF renderer shrinks flex and auto-fit grid items to their narrowest, which broke
+   legend labels after every letter and stacked key figures one per line. Inline blocks
+   take the width of their text and wrap as a whole. */
+.legend { display: block; }
+.legend li { display: inline-block; margin: 0 1.2rem 0.2rem 0; }
+.legend .bar-label, .legend .bar-value { display: inline; }
+.legend .bar-value { margin-left: 0.3rem; }
+.legend .swatch { display: inline-block; vertical-align: middle; margin-right: 0.3rem; }
+.figures { display: block; padding: 0.2rem 0.9rem; }
+.figure { display: inline-block; vertical-align: top; min-width: 8rem; margin: 0 1.5rem 0 0; padding: 0.3rem 0; border: 0; }
+/* Equal columns gave a template's name a few letters per line; it takes what the counts leave. */
+table.matrix th:first-child { width: 30%; }
+table.matrix th { overflow-wrap: normal; font-size: 0.75rem; }
