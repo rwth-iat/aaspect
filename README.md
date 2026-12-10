@@ -4,63 +4,60 @@
 It uses [neo4aas](https://github.com/rwth-iat/neo4aas) to map AAS data into a graph, which
 it keeps in PostgreSQL and checks against the metamodel constraints.
 
-> **Status:** early stage. All five analyses work: schema check, metamodel constraints,
-> analytics, submodel template conformance and lint, with a web report (a summary of the files
-> with errors first, charts and a page per uploaded file) and JSON and PDF downloads (see
-> [Running](#running)).
+> **Status:** in development; the report format may still change between versions.
 
 ## Features
 
-Upload a set of AAS files (e.g. 100 AASX, JSON or XML files) in a web UI, start the
-analysis, view the results in the browser and download them as **JSON** or **PDF**.
-*Available: upload, report page, JSON and PDF download. The PDF holds the report page,
-not the pages per file.*
+Upload a set of AAS files (e.g. 100 AASX, JSON or XML files) in a web UI and read the
+report in the browser: a verdict and the files with errors first, then one section per
+analysis, its findings first and its statistics folded below. Every uploaded file gets a
+page of its own. The report downloads as **JSON** or **PDF**; the PDF holds the report
+page, not the pages per file.
 
-### Compliance
+### Schema check
 
-- **Schema check** *(available)*: validate every file against the official AAS JSON and
-  XML schemas (metamodel V3.0, V3.1, V3.2) and group recurring schema violations. The
-  schemas are IDTA's (CC BY 4.0) and are not shipped: AASpect downloads them at startup
-  from [admin-shell-io/aas-specs-metamodel](https://github.com/admin-shell-io/aas-specs-metamodel),
-  pinned to one commit per version and checked by size and SHA-256.
-- **Metamodel constraints** *(available)*: import the corpus as a graph and evaluate the
-  `AASd-xxx` constraints of the metamodel (IDTA-01001), ported from neo4aas's constraint
-  checker to SQL. The whole corpus is checked by one version: the one chosen, else the most
-  common one; files of other versions are named. Violations are grouped per constraint
-  and located by file, object id and element path; an object shared by many files is
-  listed once, with its first file and the number of files.
+Validate every file against the official AAS JSON and XML schemas (metamodel V3.0, V3.1,
+V3.2) and group recurring schema violations. The schemas are IDTA's (CC BY 4.0) and are
+not shipped: AASpect downloads them at startup from
+[admin-shell-io/aas-specs-metamodel](https://github.com/admin-shell-io/aas-specs-metamodel),
+pinned to one commit per version and checked by size and SHA-256.
 
-### Analytics *(available)*
+### Lint
 
-Computed in the graph right after the import, before the constraint check. Every count
-is over distinct contents: an object repeated identically in many files counts once.
+Problems the schema and the metamodel allow, but that make ids fail to match or keep
+leftovers every reader has to support. Each finding names its file and idShort path, and
+quotes the value it is about; a problem repeated in many files is listed once. The
+section opens with the graph import: which documents were imported, which not, and ids
+that carry different contents in different files ([ADR 0002](docs/decisions/0002-repeated-identifiable-ids.md)).
 
-- **Corpus size and structure:** shells, submodels, SubmodelElements and
-  ConceptDescriptions; nesting depth of SubmodelElements and submodel references per
-  shell (count, min, max, mean, median, standard deviation).
-- **Submodels:** which submodels are used, and how often, grouped by semanticId and named
-  by their most frequent idShort. Split by origin: the IDTA template their semanticId
-  names (current, superseded or deprecated edition, see template conformance), else the
-  dictionary of the identifier (IDTA `admin-shell.io`, ECLASS, IEC CDD or proprietary).
-- **Semantic IDs:** semanticIds and supplementalSemanticIds of SubmodelElements, their
-  identification schemes (IRDI, IRI, URN, UUID, other) and the dictionaries they point
-  to (ECLASS, IEC CDD, IDTA, other).
-- **Submodel element types:** distribution of `Property`, `SubmodelElementCollection`,
-  `SubmodelElementList`, `MultiLanguageProperty`, `File`, …
-- **Value types:** which `valueType`s (`xs:string`, `xs:double`, …) Properties and Ranges
-  carry.
-- **Metamodel attributes:** how often the optional attributes each kind of object can
-  have are filled (`description`, `displayName`, `category`, `semanticId`, `qualifiers`,
-  `extensions`, `embeddedDataSpecifications`, `administration`, …).
-- **Languages:** MultiLanguageProperty against Properties of `xs:string`, and the
-  language tags of MultiLanguageProperty values, descriptions and displayNames.
-- **Assets:** `assetKind`, identification schemes of `globalAssetId`s and the names of
-  `specificAssetIds`.
+- **Errors:** leading or trailing whitespace, or an invisible character, in an id, a
+  reference key or a specificAssetId value (`LINT-WS-ID`); a reference into a submodel
+  of its own file that names an element the submodel lacks (`LINT-REF-DANGLING`).
+  References to other files are not judged.
+- **Warnings:** an id with whitespace inside, or one that looks like an IRI, IRDI (also
+  one without its version), URN or UUID but lacks its form (`LINT-ID-FORM`); a submodel
+  keeping its template's id (`LINT-ID-TEMPLATE`); ids on hosts reserved for examples
+  (`LINT-ID-EXAMPLE`); ids differing only in case or a trailing slash (`LINT-ID-NEAR`); a
+  globalAssetId equal to its shell's id (`LINT-ID-ASSET`); the old cardinality
+  qualifiers `Cardinality` and `Multiplicity` (`LINT-DEP-QUALIFIER`); template qualifiers (`SMT/…`) outside templates, unless of kind
+  `TemplateQualifier`, which the metamodel constraints report
+  (`LINT-TPL-QUALIFIER`); surrounding whitespace in qualifier types and specificAssetId
+  names (`LINT-WS-TEXT`).
+- **Info:** the deprecated attribute `category` (`LINT-DEP-CATEGORY`).
 
-Rankings list the 100 most frequent values and sum up the rest. Values are compared on
-their first 256 characters.
+The checks follow Miny et al., *Automatic Quality Assessment of Asset Administration
+Shell Submodel Templates*, as far as they apply to instance files; checks that only make
+sense on templates are left out.
 
-### Submodel template conformance *(available)*
+### Metamodel constraints
+
+Import the corpus as a graph and evaluate the `AASd-xxx` constraints of the metamodel
+(IDTA-01001), ported from neo4aas's constraint checker to SQL. The whole corpus is checked by one version: the one chosen, else the most
+common one; files of other versions are named. Violations are grouped per constraint
+and located by file, object id and element path; an object shared by many files is
+listed once, with its first file and the number of files.
+
+### Submodel template conformance
 
 - Match each submodel to its IDTA submodel template by its semanticId, ignoring the
   version of an IRDI. A current edition is preferred over a superseded one, and a
@@ -87,35 +84,35 @@ their first 256 characters.
   the uploaded ones are used alone, with a warning. A submodel whose comparison would
   take too long is named, not checked.
 
-### Lint *(available)*
+### Analytics
 
-Problems the schema and the metamodel allow, but that make ids fail to match or keep
-leftovers every reader has to support. Each finding names its file and idShort path, and
-quotes the value it is about; a problem repeated in many files is listed once.
+Every count is over distinct contents: an object repeated identically in many files
+counts once.
 
-- **Errors:** leading or trailing whitespace, or an invisible character, in an id, a
-  reference key or a specificAssetId value (`LINT-WS-ID`); a reference into a submodel of its own file that
-  names an element the submodel lacks (`LINT-REF-DANGLING`). References to other files
-  are not judged.
-- **Warnings:** an id with whitespace inside, or one that looks like an IRI, IRDI (also
-  one without its version), URN or UUID but lacks its form (`LINT-ID-FORM`); a submodel keeping its template's id
-  (`LINT-ID-TEMPLATE`); ids on hosts reserved for examples (`LINT-ID-EXAMPLE`); ids
-  differing only in case or a trailing slash (`LINT-ID-NEAR`); a globalAssetId equal to
-  its shell's id (`LINT-ID-ASSET`); the old cardinality qualifiers `Cardinality` and `Multiplicity`
-  (`LINT-DEP-QUALIFIER`); template qualifiers (`SMT/…`) outside templates, unless of kind
-  `TemplateQualifier`, which the metamodel constraints report
-  (`LINT-TPL-QUALIFIER`); surrounding whitespace in qualifier types and specificAssetId
-  names (`LINT-WS-TEXT`).
-- **Info:** the deprecated attribute `category` (`LINT-DEP-CATEGORY`).
+- **Corpus size and structure:** shells, submodels, SubmodelElements and
+  ConceptDescriptions; nesting depth of SubmodelElements and submodel references per
+  shell (count, min, max, mean, median, standard deviation).
+- **Submodels:** which submodels are used, and how often, grouped by semanticId and named
+  by their most frequent idShort. Split by origin: the IDTA template their semanticId
+  names (current, superseded or deprecated edition, see template conformance), else the
+  dictionary of the identifier (IDTA `admin-shell.io`, ECLASS, IEC CDD or proprietary).
+- **Semantic IDs:** semanticIds and supplementalSemanticIds of SubmodelElements, their
+  identification schemes (IRDI, IRI, URN, UUID, other) and the dictionaries they point
+  to (ECLASS, IEC CDD, IDTA, other).
+- **Submodel element types:** distribution of `Property`, `SubmodelElementCollection`,
+  `SubmodelElementList`, `MultiLanguageProperty`, `File`, …
+- **Value types:** which `valueType`s (`xs:string`, `xs:double`, …) Properties and Ranges
+  carry.
+- **Metamodel attributes:** how often the optional attributes each kind of object can
+  have are filled (`description`, `displayName`, `category`, `semanticId`, `qualifiers`,
+  `extensions`, `embeddedDataSpecifications`, `administration`, …).
+- **Languages:** MultiLanguageProperty against Properties of `xs:string`, and the
+  language tags of MultiLanguageProperty values, descriptions and displayNames.
+- **Assets:** `assetKind`, identification schemes of `globalAssetId`s and the names of
+  `specificAssetIds`.
 
-The checks follow Miny et al., *Automatic Quality Assessment of Asset Administration
-Shell Submodel Templates*, as far as they apply to instance files; checks that only make
-sense on templates are left out. Id collisions stay with the graph import.
-
-### Deployment
-
-- Runs with Docker (`docker compose up`): the aaspect web app and a PostgreSQL server,
-  which gives every analysis a schema of its own.
+Rankings list the 100 most frequent values and sum up the rest. Values are compared on
+their first 256 characters.
 
 ---
 
@@ -128,8 +125,8 @@ uv sync
 uv run aaspect          # then open http://127.0.0.1:8000
 ```
 
-Started like this, without a graph database, the server runs the schema check only; the
-graph import, constraint check, analytics and template conformance show as "not
+Started like this, without a graph database, the server runs the schema check only;
+lint, metamodel constraints, template conformance and analytics show as "not
 configured". [With Docker](#with-docker) starts the database as well, and
 [Graph database](#graph-database) connects to one of your own.
 
@@ -147,6 +144,14 @@ pauses growing from 30 seconds to 15 minutes; a changed file or a missing path i
 as an error, since it needs the operator.
 
 ### With Docker
+
+Needs Docker with Compose v2, about 1 GB of disk for the two images, and outbound HTTPS
+(see below). Memory depends on the uploads. At rest both containers together use about
+0.75 GB, and the demo barely adds to it. The limits are 15 GB for the web app and 8 GB
+for the database, sized for two uploads at the 512 MB limit plus a PDF export at once.
+A host with less memory runs small corpora fine. For large ones, lower
+`AASPECT_MAX_UPLOAD_BYTES`, `AASPECT_MAX_CONCURRENT_ANALYSES` or
+`AASPECT_VALIDATION_WORKERS` together with the `mem_limit`s in `compose.yaml`.
 
 ```bash
 echo "AASPECT_POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
@@ -175,7 +180,7 @@ removed.
 
 The container runs as an unprivileged user on a read-only file system and is reachable
 from this machine only. `compose.yaml` sets `AASPECT_VALIDATION_WORKERS` to 4 so that
-all workers and a PDF export at their memory limits fit the container's 13 GB; other
+all workers and a PDF export at their memory limits fit the container's 15 GB; other
 settings are passed the same way, under `environment:`. The container needs outbound
 HTTPS for the schemas (about 330 KB, at startup) and the IDTA submodel templates (about
 36 MB, in the background), or `AASPECT_DOWNLOAD_URL` pointing at a mirror.
@@ -285,7 +290,7 @@ analysis slot busy.
 
 ---
 
-## Project Structure
+## Project structure
 
 Based on the [rwth-iat Python project template](https://github.com/rwth-iat/python-project-template).
 
@@ -334,9 +339,10 @@ CLAUDE.md          Working rules for Claude Code; .claude/ holds its hooks and a
 
 ---
 
-## Development Setup
+## Development setup
 
-Install Python and dependencies using [uv](https://docs.astral.sh/uv/):
+AASpect needs Python 3.12 or newer; CI runs 3.14. Install Python and dependencies using
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv python install
