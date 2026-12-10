@@ -3,7 +3,7 @@ import unittest
 from aaspect.app.analyze_corpus import AnalyzeCorpus
 from aaspect.domain.blocks import Table
 from aaspect.domain.corpus import AasDocument, Corpus, DocumentFormat, Upload
-from aaspect.domain.report import SectionStatus, ShownError
+from aaspect.domain.report import Report, Section, SectionStatus, ShownError
 from aaspect.domain.version_selection import AutoOrder
 from tests.app.fakes import BrokenValidator, FakeReader, FakeValidator
 from tests.app.graph_fakes import (
@@ -17,19 +17,28 @@ from tests.app.graph_fakes import (
 UPLOADS = (Upload("a.json", b"{}"), Upload("b.txt", b""))
 CORPUS = Corpus((AasDocument("a.json", DocumentFormat.JSON, b"{}"),))
 AUTO = AutoOrder.OLDEST_FIRST
+_KEYS = ("schema", "lint", "constraints", "templates", "analytics")
+
+
+def _section(report: Report, key: str) -> Section:
+    return next(section for section in report.sections if section.key == key)
 
 
 class TestAnalyzeCorpus(unittest.TestCase):
+    def test_problems_come_before_statistics(self) -> None:
+        report = AnalyzeCorpus(FakeReader(CORPUS), FakeValidator({}), "0.1.0").run(UPLOADS, AUTO)
+        self.assertEqual(tuple(section.key for section in report.sections), _KEYS)
+
     def test_report_lists_uploads_and_schema_section(self) -> None:
         report = AnalyzeCorpus(FakeReader(CORPUS), FakeValidator({}), "0.1.0").run(UPLOADS, AUTO)
         self.assertEqual(report.aaspect_version, "0.1.0")
         self.assertEqual(report.files, ("a.json", "b.txt"))
-        section = report.sections[0]
+        section = _section(report, "schema")
         self.assertEqual(section.status, SectionStatus.COMPLETED)
 
     def test_failing_analysis_gives_failed_section(self) -> None:
         report = AnalyzeCorpus(FakeReader(CORPUS), BrokenValidator(), "0.1.0").run(UPLOADS, AUTO)
-        section = report.sections[0]
+        section = _section(report, "schema")
         self.assertEqual(section.status, SectionStatus.FAILED)
         self.assertEqual(
             section.reason, "Internal error (RuntimeError); the server log has the details."
@@ -39,13 +48,13 @@ class TestAnalyzeCorpus(unittest.TestCase):
         analyze = AnalyzeCorpus(
             FakeReader(CORPUS), FakeValidator({}), "0.1.0", time_limit_seconds=0
         )
-        section = analyze.run(UPLOADS, AUTO).sections[0]
+        section = _section(analyze.run(UPLOADS, AUTO), "schema")
         self.assertIn("analysis-time-limit", [getattr(b, "rule_id", "") for b in section.blocks])
 
     def test_graph_steps_are_not_configured_without_a_database(self) -> None:
         report = AnalyzeCorpus(FakeReader(CORPUS), FakeValidator({}), "0.1.0").run(UPLOADS, AUTO)
-        self.assertEqual(report.sections[1].status, SectionStatus.NOT_CONFIGURED)
-        self.assertEqual(report.sections[2].status, SectionStatus.NOT_CONFIGURED)
+        self.assertEqual(_section(report, "lint").status, SectionStatus.NOT_CONFIGURED)
+        self.assertEqual(_section(report, "constraints").status, SectionStatus.NOT_CONFIGURED)
 
     def test_import_and_lint_run_in_a_graph_of_their_own(self) -> None:
         store = FakeStore()
@@ -56,7 +65,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
             graph_store=store,
             parser=FakeParser({"a.json": {"submodels": []}}),
         )
-        section = analyze.run(UPLOADS, AUTO).sections[1]
+        section = _section(analyze.run(UPLOADS, AUTO), "lint")
         self.assertEqual(section.status, SectionStatus.COMPLETED)
         self.assertEqual(
             [call for call, _ in store.graph.calls],
@@ -73,13 +82,13 @@ class TestAnalyzeCorpus(unittest.TestCase):
             parser=FakeParser({}),
         )
         report = analyze.run(UPLOADS, AUTO)
-        self.assertEqual(report.sections[0].status, SectionStatus.COMPLETED)
+        self.assertEqual(_section(report, "schema").status, SectionStatus.COMPLETED)
         self.assertEqual(
-            report.sections[1].reason,
+            _section(report, "lint").reason,
             "Internal error (ConnectionError); the server log has the details.",
         )
-        self.assertEqual(report.sections[2].reason, "The graph import failed.")
-        self.assertEqual(report.sections[4].reason, "The graph import failed.")
+        self.assertEqual(_section(report, "constraints").reason, "The graph import failed.")
+        self.assertEqual(_section(report, "analytics").reason, "The graph import failed.")
 
     def test_only_errors_written_for_the_report_show_their_text(self) -> None:
         graph = RecordingGraph(ShownError("The graph database failed."))
@@ -92,7 +101,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         with self.assertNoLogs("aaspect.app.analyze_corpus"):
             report = analyze.run(UPLOADS, AUTO)
-        self.assertEqual(report.sections[2].reason, "The graph database failed.")
+        self.assertEqual(_section(report, "constraints").reason, "The graph database failed.")
 
     def test_failed_schema_check_is_named_in_the_constraint_check(self) -> None:
         analyze = AnalyzeCorpus(
@@ -102,7 +111,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
             graph_store=FakeStore(),
             parser=FakeParser({"a.json": {"submodels": []}}),
         )
-        summary = analyze.run(UPLOADS, AUTO).sections[2].blocks[0]
+        summary = _section(analyze.run(UPLOADS, AUTO), "constraints").blocks[0]
         assert isinstance(summary, Table)
         self.assertEqual(summary.rows[0][1], "schema check failed, newest used")
 
@@ -143,7 +152,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [report.sections[i].status for i in (1, 2, 4)],
+            [_section(report, key).status for key in ("lint", "constraints", "analytics")],
             [SectionStatus.COMPLETED] * 3,
         )
 
@@ -158,11 +167,11 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [report.sections[i].status for i in (1, 2, 4)],
+            [_section(report, key).status for key in ("lint", "constraints", "analytics")],
             [SectionStatus.COMPLETED, SectionStatus.FAILED, SectionStatus.COMPLETED],
         )
         self.assertEqual(
-            report.sections[2].reason,
+            _section(report, "constraints").reason,
             "Internal error (RuntimeError); the server log has the details.",
         )
         self.assertTrue(store.closed)
@@ -183,7 +192,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [report.sections[i].status for i in (1, 2, 4)],
+            [_section(report, key).status for key in ("lint", "constraints", "analytics")],
             [SectionStatus.COMPLETED, SectionStatus.COMPLETED, SectionStatus.FAILED],
         )
 
@@ -198,7 +207,9 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
 
         report = analyze.run(
-            UPLOADS, AUTO, lambda r: states.append(tuple(s.status.value for s in r.sections))
+            UPLOADS,
+            AUTO,
+            lambda r: states.append(tuple(_section(r, key).status.value for key in _KEYS)),
         )
 
         self.assertEqual(
@@ -220,7 +231,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
     def test_unconfigured_lint_shows_from_the_start(self) -> None:
         states: list[str] = []
         AnalyzeCorpus(FakeReader(CORPUS), FakeValidator({}), "0.1.0").run(
-            UPLOADS, AUTO, lambda r: states.append(r.sections[1].status.value)
+            UPLOADS, AUTO, lambda r: states.append(_section(r, "lint").status.value)
         )
         self.assertEqual(states, ["not_configured"] * 3)
 
@@ -233,7 +244,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
             graph_store=FakeStore(),
             parser=FakeParser({"a.json": {"submodels": []}}),
         )
-        section = analyze.run(UPLOADS, AUTO).sections[1]
+        section = _section(analyze.run(UPLOADS, AUTO), "lint")
         self.assertIn("time limit", str(section.blocks))
 
 
