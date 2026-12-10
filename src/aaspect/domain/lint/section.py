@@ -40,19 +40,22 @@ def _overview(result: LintResult) -> Table:
 
 def _finding(checked: CheckResult) -> Finding:
     check = checked.check
-    message = f"{check.text}. {_count(checked.occurrences, 'occurrence')}"
-    if checked.files is not None:
-        message += f" in {_count(checked.files, 'file')}"
-    message += "."
-    if any(place.files > 1 for place in checked.places):
-        shared = sum(1 for place in checked.places if place.files > 1)
+    locations = tuple(dict.fromkeys(_location(place) for place in checked.places))
+    shared = sum(1 for place in checked.places if place.files > 1)
+    message = f"{check.text}."
+    # The report shows the location count next to the message; only a different count is news.
+    if shared or checked.truncated or checked.occurrences != len(locations):
+        message += f" {_count(checked.occurrences, 'occurrence')}"
+        if checked.files is not None:
+            message += f" in {_count(checked.files, 'file')}"
+        message += "."
+    if shared:
         message += (
             f" {_count(shared, 'problem')} found in several files, each listed once with the"
             " first of them."
         )
     if checked.truncated:
         message += " Not every place is listed."
-    locations = tuple(dict.fromkeys(_location(place) for place in checked.places))
     return Finding(check.rule_id, check.severity, message, locations)
 
 

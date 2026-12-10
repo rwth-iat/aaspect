@@ -152,6 +152,13 @@ class TestSection(unittest.TestCase):
             ("f0.json", "https://a.org/sm ", "id: trailing whitespace in 'https://a.org/sm '"),
         )
 
+    def test_a_count_the_locations_already_give_is_not_repeated(self) -> None:
+        finding = lint_blocks(_lint(_env(_submodel("https://a.org/sm ")), template_ids=set()))[1]
+        assert isinstance(finding, Finding)
+        self.assertEqual(len(finding.locations), 1)
+        self.assertNotIn("occurrence", finding.message)
+        self.assertTrue(finding.message.endswith("."), finding.message)
+
     def test_element_paths_lead_to_the_attribute(self) -> None:
         element = {"modelType": "Property", "idShort": "P", "qualifiers": [{"type": "Cardinality"}]}
         blocks = lint_blocks(
