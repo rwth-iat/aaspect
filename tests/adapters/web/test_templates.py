@@ -130,6 +130,15 @@ class TestTemplates(unittest.TestCase):
         )
         self.assertNotIn('<dl class="figures">', html)
 
+    def test_file_names_are_suggested_up_to_500_files(self) -> None:
+        section = Section("schema", "Schema check", SectionStatus.COMPLETED, ())
+        small = _report_html(Report("0.1.0", tuple(f"f{i}.json" for i in range(500)), (section,)))
+        large = _report_html(Report("0.1.0", tuple(f"f{i}.json" for i in range(501)), (section,)))
+        self.assertIn('list="goto-files"', small)
+        self.assertEqual(small.count("<option "), 500)
+        self.assertNotIn("goto-files", large)
+        self.assertIn('action="/reports/k/goto"', large)
+
     def test_only_the_file_column_links_to_file_pages(self) -> None:
         table = Table(
             "Per file",

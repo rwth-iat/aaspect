@@ -6,12 +6,16 @@
   <li><a class="sub" href="/reports/{{ key }}/files?show=clean">Without errors<span class="count-badge">{{ summary.passing }}</span></a></li>
   {% endif %}
 </ul>
-{# A plain GET form: the browser suggests names from the list, the server finds the file. #}
+{# A plain GET form: the browser suggests names from the list, the server finds the file.
+   Past a few hundred files the list would weigh on every page, so typing has to do. #}
+{% set suggest = report.files | length <= 500 %}
 <form class="goto" method="get" action="/reports/{{ key }}/goto">
   <label for="goto-name">Go to file</label>
   <div class="goto-row">
-    <input id="goto-name" name="name" list="goto-files" placeholder="Part of a file name" autocomplete="off" maxlength="300">
+    <input id="goto-name" name="name"{% if suggest %} list="goto-files"{% endif %} placeholder="Part of a file name" autocomplete="off" maxlength="300">
     <button type="submit" aria-label="Open the file">Open</button>
   </div>
+  {% if suggest %}
   <datalist id="goto-files">{% for file in report.files %}<option value="{{ file }}"></option>{% endfor %}</datalist>
+  {% endif %}
 </form>
