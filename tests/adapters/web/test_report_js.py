@@ -49,14 +49,44 @@ class TestCheck(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "Node.js is not installed")
-class TestReadFolded(unittest.TestCase):
-    def test_broken_storage_value_means_nothing_folded(self) -> None:
+class TestReadFlipped(unittest.TestCase):
+    def test_broken_storage_value_means_nothing_flipped(self) -> None:
         storage = "{ getItem: () => '{not json' }"
-        self.assertEqual(_run(f"[...m.readFolded({storage}, 'key')]"), [])
+        self.assertEqual(_run(f"[...m.readFlipped({storage}, 'key')]"), [])
 
-    def test_folded_sections_are_read_back(self) -> None:
+    def test_flipped_parts_are_read_back(self) -> None:
         storage = """{ getItem: () => '["schema"]' }"""
-        self.assertEqual(_run(f"[...m.readFolded({storage}, 'key')]"), ["schema"])
+        self.assertEqual(_run(f"[...m.readFlipped({storage}, 'key')]"), ["schema"])
+
+
+_FOLDS = """
+(() => {
+  const part = (fold, open) => ({
+    dataset: { fold }, open, addEventListener: (_, f) => { part.toggles.push(f); },
+  });
+  part.toggles = [];
+  const section = part("schema", true);
+  const stats = part("schema:statistics", false);
+  const other = part("lint:statistics", false);
+  const root = { dataset: { key: "k" }, querySelectorAll: () => [section, stats, other] };
+  const stored = {};
+  const storage = { getItem: () => '["schema:statistics"]', setItem: (k, v) => { stored[k] = v; } };
+  m.rememberFolds(root, storage);
+  const restored = [section.open, stats.open, other.open];
+  section.open = false;
+  part.toggles[0]();
+  return { restored, stored: JSON.parse(stored["aaspect-folded:k"]) };
+})()
+"""
+
+
+@unittest.skipUnless(NODE, "Node.js is not installed")
+class TestRememberFolds(unittest.TestCase):
+    def test_restores_and_stores_parts_turned_from_their_default(self) -> None:
+        self.assertEqual(
+            _run(_FOLDS),
+            {"restored": [True, True, False], "stored": ["schema", "schema:statistics"]},
+        )
 
 
 _PRINT = """

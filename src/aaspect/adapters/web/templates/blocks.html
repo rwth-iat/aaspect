@@ -11,7 +11,7 @@
 {% endif %}
 {% set tables = section.blocks | select("table") | list %}
 {% if tables %}
-<details class="statistics"{% if not groups %} open{% endif %}>
+<details class="statistics" data-fold="{{ section.key }}:statistics"{% if not groups %} open{% endif %}>
   <summary><h3>Statistics <span class="hint">{{ tables | length }} table{{ "s" if tables | length != 1 }}</span></h3></summary>
   <div class="blocks">
   {% for block in tables %}

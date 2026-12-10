@@ -49,7 +49,7 @@
 
 {% for section in report.sections %}
 <section class="panel section" id="section-{{ section.key }}">
-<details open data-section="{{ section.key }}">
+<details open data-section="{{ section.key }}" data-fold="{{ section.key }}">
   <summary><h2>{{ section.title }}</h2>{% if section.status.value != "completed" %}<span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span>{% endif %}</summary>
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>{% endif %}
   {% if export is defined %}

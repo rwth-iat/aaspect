@@ -1,15 +1,17 @@
 "use strict";
 
 // While an analysis runs, the page asks the server whether a step has finished and
-// reloads only then, so it stays still while being read. Folded sections are remembered
-// for the tab, so a reload does not unfold them.
+// reloads only then, so it stays still while being read. Every part the reader folded or
+// unfolded is remembered for the tab, so a reload puts it back as it was.
 const POLL_MILLISECONDS = 2000;
 
 function foldedKey(report) {
   return `aaspect-folded:${report}`;
 }
 
-function readFolded(storage, report) {
+// The stored ids are the parts turned away from how the page rendered them: a section is
+// open by default, its statistics folded unless the section has nothing else.
+function readFlipped(storage, report) {
   try {
     return new Set(JSON.parse(storage.getItem(foldedKey(report)) || "[]"));
   } catch {
@@ -19,12 +21,15 @@ function readFolded(storage, report) {
 
 function rememberFolds(root, storage) {
   const report = root.dataset.key;
-  const sections = Array.from(root.querySelectorAll("details[data-section]"));
-  const folded = readFolded(storage, report);
-  for (const details of sections) {
-    if (folded.has(details.dataset.section)) details.open = false;
+  const parts = Array.from(root.querySelectorAll("details[data-fold]"));
+  const rendered = new Map(parts.map((d) => [d.dataset.fold, d.open]));
+  const flipped = readFlipped(storage, report);
+  for (const details of parts) {
+    if (flipped.has(details.dataset.fold)) details.open = !rendered.get(details.dataset.fold);
     details.addEventListener("toggle", () => {
-      const now = sections.filter((d) => !d.open).map((d) => d.dataset.section);
+      const now = parts
+        .filter((d) => d.open !== rendered.get(d.dataset.fold))
+        .map((d) => d.dataset.fold);
       try {
         storage.setItem(foldedKey(report), JSON.stringify(now));
       } catch {
@@ -77,5 +82,5 @@ if (typeof document !== "undefined") {
   });
 }
 if (typeof module !== "undefined") {
-  module.exports = { check, readFolded };
+  module.exports = { check, readFlipped, rememberFolds };
 }
