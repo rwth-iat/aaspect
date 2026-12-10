@@ -12,7 +12,7 @@
 <aside class="sidebar">
   <ul>
     {% for section in sections %}
-    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% if ns.errors[section.key] %}<span class="badge" title="{{ ns.errors[section.key] }} error location{{ "s" if ns.errors[section.key] != 1 }} in this file">{{ ns.errors[section.key] }}</span>{% endif %}</a></li>
+    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" role="img" aria-label="{{ section.status.value | replace("_", " ") }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% if ns.errors[section.key] %}<span class="badge" title="{{ ns.errors[section.key] }} error location{{ "s" if ns.errors[section.key] != 1 }} in this file">{{ ns.errors[section.key] }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
   {% include "nav_files.html" %}

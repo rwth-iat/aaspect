@@ -10,7 +10,7 @@
   <ul>
     <li><a href="#summary">Summary</a></li>
     {% for section in report.sections %}
-    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% set errors = section.blocks | select("finding") | selectattr("severity.value", "equalto", "error") | list | length %}{% if errors %}<span class="badge" title="{{ errors }} error finding{{ "s" if errors != 1 }}">{{ errors }}</span>{% endif %}</a></li>
+    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" role="img" aria-label="{{ section.status.value | replace("_", " ") }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% set errors = section.blocks | select("finding") | selectattr("severity.value", "equalto", "error") | list | length %}{% if errors %}<span class="badge" title="{{ errors }} error finding{{ "s" if errors != 1 }}">{{ errors }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
   {% include "nav_files.html" %}

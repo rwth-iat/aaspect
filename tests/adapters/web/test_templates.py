@@ -224,6 +224,10 @@ class TestTemplates(unittest.TestCase):
         self.assertNotIn("files?show=errors", _report_html(running_report()))
         self.assertIn("files?show=errors", _report_html(full_report()))
 
+    def test_status_dots_name_the_status_to_screen_readers(self) -> None:
+        html = _report_html(running_report())
+        self.assertRegex(html, r'class="dot status-(running|waiting)" role="img" aria-label="')
+
     def test_running_report_says_so_and_finished_one_does_not(self) -> None:
         self.assertIn('data-finished="false"', _report_html(running_report()))
         self.assertIn("still running", _report_html(running_report()))
