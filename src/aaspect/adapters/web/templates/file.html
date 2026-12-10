@@ -40,18 +40,7 @@
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>
   {% elif not section.blocks %}<p class="empty">{{ "Nothing in this file." if section.status.value == "completed" else "Not run yet." }}</p>
   {% endif %}
-  <div class="blocks">
-  {% for block in section.blocks if block is table %}
-  {{ blocks.table(block, max_rows) }}
-  {% endfor %}
-  </div>
-  {% set groups = section.blocks | finding_groups %}
-  {% if groups %}
-  <h3>Findings <span class="hint">locations in this file only</span></h3>
-  {% for group in groups %}
-  {{ blocks.group(group, max_rows, max_locations) }}
-  {% endfor %}
-  {% endif %}
+  {{ blocks.contents(section, max_rows, max_locations, "locations in this file only") }}
 </section>
 {% endfor %}
 </div>

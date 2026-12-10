@@ -53,18 +53,7 @@
 <details open data-section="{{ section.key }}">
   <summary><h2>{{ section.title }}</h2><span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span></summary>
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>{% endif %}
-  <div class="blocks">
-  {% for block in section.blocks if block is table %}
-  {{ blocks.table(block, max_rows) }}
-  {% endfor %}
-  </div>
-  {% set groups = section.blocks | finding_groups %}
-  {% if groups %}
-  <h3>Findings <span class="hint">{{ groups | length }} rule{{ "s" if groups | length != 1 }}<span class="screen-only">, click to open</span></span></h3>
-  {% for group in groups %}
-  {{ blocks.group(group, max_rows, max_locations) }}
-  {% endfor %}
-  {% endif %}
+  {{ blocks.contents(section, max_rows, max_locations) }}
 </details>
 </section>
 {% endfor %}

@@ -210,9 +210,9 @@ button:disabled { opacity: 0.5; cursor: wait; }
 }
 
 section.panel { scroll-margin-top: 4rem; }
-section > details > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-section > details > summary::-webkit-details-marker { display: none; }
-section > details > summary h2 { margin: 0; font-size: 1.3rem; }
+section > details[data-section] > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+section > details[data-section] > summary::-webkit-details-marker { display: none; }
+section > details[data-section] > summary h2 { margin: 0; font-size: 1.3rem; }
 .status { font-size: 0.8125rem; padding: 0.05rem 0.55rem; border-radius: 3px; border: 1px solid currentColor; color: var(--muted); white-space: nowrap; }
 .status-completed { color: var(--ok); }
 .status-failed { color: var(--error); }
@@ -220,6 +220,9 @@ section > details > summary h2 { margin: 0; font-size: 1.3rem; }
 .reason { color: var(--error); }
 h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin: 1.75rem 0 0.6rem; }
 h3 .hint { margin-left: 0.5rem; display: inline; }
+.statistics > summary { cursor: pointer; margin: 1.75rem 0 0.6rem; }
+.statistics > summary h3 { display: inline; margin: 0; }
+.statistics > summary:hover h3 { color: var(--accent); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; }
