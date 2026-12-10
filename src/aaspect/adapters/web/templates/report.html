@@ -53,7 +53,12 @@
 <details open data-section="{{ section.key }}">
   <summary><h2>{{ section.title }}</h2><span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span></summary>
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>{% endif %}
+  {% if export is defined %}
+  {# On paper every finding prints open, so a few of each keep a rule to a page or two; the JSON has all. #}
+  {{ blocks.contents(section, max_rows, 5, max_findings=20) }}
+  {% else %}
   {{ blocks.contents(section, max_rows, max_locations) }}
+  {% endif %}
 </details>
 </section>
 {% endfor %}

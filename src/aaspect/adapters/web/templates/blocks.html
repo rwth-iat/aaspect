@@ -1,12 +1,12 @@
 {# How each block reads: one-row tables as figures, shares as bars, long tables in full. #}
 
 {# Problems lead; the tables behind them stay one click away, open where nothing else is. #}
-{% macro contents(section, max_rows, max_locations, hint=none) %}
+{% macro contents(section, max_rows, max_locations, hint=none, max_findings=none) %}
 {% set groups = section.blocks | finding_groups %}
 {% if groups %}
 <h3>Findings <span class="hint">{% if hint %}{{ hint }}{% else %}{{ groups | length }} rule{{ "s" if groups | length != 1 }}<span class="screen-only">, click to open</span>{% endif %}</span></h3>
 {% for each in groups %}
-{{ group(each, max_rows, max_locations) }}
+{{ group(each, max_findings or max_rows, max_locations) }}
 {% endfor %}
 {% endif %}
 {% set tables = section.blocks | select("table") | list %}
@@ -197,8 +197,8 @@
 </details>
 {% endmacro %}
 
+{# The message shows in the summary line above, unfolded once the group is open. #}
 {% macro finding_body(finding, max_locations) %}
-<p class="message">{{ finding.message }}</p>
 {% if finding.locations %}
 <div class="table-wrap locations">
 <table>
