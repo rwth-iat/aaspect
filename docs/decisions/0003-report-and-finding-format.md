@@ -95,7 +95,8 @@ constraints, template conformance, then analytics. Inside a section, the web pag
 the PDF show the findings first and the tables after them; the web page folds the
 tables once the section has findings. A reader who opens a report to learn what is
 wrong reaches it first. The blocks themselves keep the order the analysis gives them,
-and the JSON download keeps it too.
+and the JSON download keeps it too. The JSON lists the sections in the new order without
+a new format version: readers find a section by its key, not by its position.
 
 The types are pure dataclasses in `domain`. JSON, HTML and PDF are produced from them by
 adapters. A third block kind needs a change to this ADR.
