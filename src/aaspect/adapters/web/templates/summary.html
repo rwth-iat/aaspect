@@ -7,14 +7,10 @@
     <div>
       <h2>{% if failing %}{{ failing }} file{{ "s" if failing != 1 }} with errors{% elif summary.unplaced %}Errors found{% elif report.finished and summary.complete %}No errors found{% else %}No errors found so far{% endif %}</h2>
       {% if summary.unlisted %}
-      <p class="meta">{{ summary.passing }} of {{ summary.files }} uploaded file{{ "s" if summary.files != 1 }} have no listed errors. {{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so other files holding the same content may be affected too.</p>
-      {% else %}
-      <p class="meta">{{ summary.passing }} of {{ summary.files }} uploaded file{{ "s" if summary.files != 1 }} passed every analysis that ran.</p>
+      <p class="meta">{{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so other files holding the same content may be affected too.</p>
       {% endif %}
-      {% if summary.unplaced %}<p class="unplaced">{{ summary.unplaced }} error finding{{ "s" if summary.unplaced != 1 }} name{{ "s" if summary.unplaced == 1 }} no file and count against the whole corpus; see the analyses below.</p>{% endif %}
-      {% if not report.finished %}
-      <p class="hint">Preliminary: not every analysis has finished.</p>
-      {% elif not summary.complete %}
+      {% if summary.unplaced %}<p class="unplaced">{{ summary.unplaced }} error finding{{ "s" if summary.unplaced != 1 }} name{{ "s" if summary.unplaced == 1 }} no file and count{{ "s" if summary.unplaced == 1 }} against the whole corpus.</p>{% endif %}
+      {% if report.finished and not summary.complete %}
       <p class="hint">Not every analysis completed, so files without errors here may still have some.</p>
       {% endif %}
     </div>
@@ -42,7 +38,7 @@
   </div>
 
   {% if summary.failing %}
-  <h3>Files with errors <span class="hint">counted per location, so one finding can count several times<span class="screen-only"> · click a file to see what is wrong in it</span></span></h3>
+  <h3>Files with errors <span class="hint">a finding counts once per location</span></h3>
   <div class="table-wrap">
   <table class="files">
     <thead><tr><th>File</th><th>Error locations by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>

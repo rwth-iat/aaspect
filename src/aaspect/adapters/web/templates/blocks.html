@@ -4,7 +4,7 @@
 {% macro contents(section, max_rows, max_locations, hint=none, max_findings=none) %}
 {% set groups = section.blocks | finding_groups %}
 {% if groups %}
-<h3>Findings <span class="hint">{% if hint %}{{ hint }}{% else %}{{ groups | length }} rule{{ "s" if groups | length != 1 }}<span class="screen-only">, click to open</span>{% endif %}</span></h3>
+<h3>Findings <span class="hint">{% if hint %}{{ hint }}{% else %}{{ groups | length }} rule{{ "s" if groups | length != 1 }}{% endif %}</span></h3>
 {% for each in groups %}
 {{ group(each, max_findings or max_rows, max_locations) }}
 {% endfor %}
@@ -180,7 +180,7 @@
   </summary>
   {# A "?" inside the summary would also fold the group, so the explanation shows on opening. #}
   {% set explanation = group.rule_id | explain %}
-  {% if explanation %}<p class="explanation"><b>{{ group.rule_id }}:</b> {{ explanation }}</p>{% endif %}
+  {% if explanation %}<p class="explanation">{{ explanation }}</p>{% endif %}
   {% if single %}
   {{ finding_body(group.findings[0], max_locations) }}
   {% else %}

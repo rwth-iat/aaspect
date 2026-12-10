@@ -67,7 +67,7 @@ class TestTemplates(unittest.TestCase):
         self.assertIn('href="/reports/k/report.json">Download JSON', html)
         self.assertIn('href="/reports/k/report.pdf">Download PDF', html)
         # Number and label may sit in separate elements, depending on the design.
-        self.assertRegex(html, r"\b2\b[^0-9]{0,80}uploaded files")
+        self.assertIn("<dt>Uploaded files</dt><dd>2</dd>", html)
         self.assertIn("25 locations", html)
         self.assertRegex(html, r"\b1 location\b(?!s)")
 
@@ -105,7 +105,7 @@ class TestTemplates(unittest.TestCase):
         html = _report_html(Report("0.1.0", ("a.json",), (section,)))
         self.assertEqual(html.count('<span class="help" tabindex="0"'), 1)
         self.assertIn('aria-label="What AASd-002 means: ', html)
-        self.assertIn('<p class="explanation"><b>AASd-002:</b>', html)
+        self.assertIn('<p class="explanation">', html)
 
     def test_scoreboard_lists_the_other_counts_of_each_row(self) -> None:
         columns = ("Template", "Source", "Submodels", "Conformant", "Errors", "Notes")

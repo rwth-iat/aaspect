@@ -163,7 +163,6 @@ button:disabled { opacity: 0.5; cursor: wait; }
   background: var(--panel); border-right: 1px solid var(--border); padding: 1.25rem 1rem;
   position: sticky; top: 3.25rem; height: calc(100vh - 3.25rem); overflow-y: auto;
 }
-.sidebar-title { color: var(--muted); font-size: 0.8125rem; font-weight: 600; margin: 0 0 0.4rem; padding-left: 0.5rem; }
 .sidebar ul { list-style: none; padding: 0; margin: 0 0 1.5rem; }
 .sidebar li a {
   display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.5rem; border-radius: 3px;
@@ -351,7 +350,7 @@ svg.stack { display: block; width: 100%; height: 1.1rem; border-radius: 2px; ove
 .help:hover .help-text, .help:focus .help-text { display: block; }
 /* A scrolling table would clip the note; while one is shown the table lets it overflow. */
 .table-wrap:has(.help:hover), .table-wrap:has(.help:focus) { overflow: visible; }
-.explanation { margin: 0.6rem 0.9rem 0; padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: var(--info-soft); font-size: 0.875rem; }
+.explanation { margin: 0.6rem 0.9rem 0; padding: 0.5rem 0.7rem; border-radius: 3px; background: var(--info-soft); font-size: 0.875rem; }
 
 /* Scoreboard: conformant share per template, failures in the error colour behind it. */
 .scoreboard { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; font-size: 0.875rem; }

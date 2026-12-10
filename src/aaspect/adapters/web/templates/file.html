@@ -10,7 +10,6 @@
 {% set _ = ns.errors.update({section.key: count}) %}{% set ns.total = ns.total + count %}
 {% endfor %}
 <aside class="sidebar">
-  <p class="sidebar-title">This file</p>
   <ul>
     {% for section in sections %}
     <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% if ns.errors[section.key] %}<span class="badge" title="{{ ns.errors[section.key] }} error location{{ "s" if ns.errors[section.key] != 1 }} in this file">{{ ns.errors[section.key] }}</span>{% endif %}</a></li>

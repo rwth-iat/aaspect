@@ -28,7 +28,7 @@
   {% if rows %}
   <div class="table-wrap">
   <table class="files">
-    <thead><tr><th>File</th><th>Errors by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>
+    <thead><tr><th>File</th><th>Error locations by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>
     <tbody data-collapse="50">
       {% for index, file, issues in rows %}
       <tr>
