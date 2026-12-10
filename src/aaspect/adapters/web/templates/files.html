@@ -3,8 +3,6 @@
 {% block head %}<script src="/static/tables.js" defer></script>{% endblock %}
 {% block layout %}dashboard{% endblock %}
 {% block content %}
-{% set hue = namespace(of={}) %}
-{% for tally in summary.sections %}{% set _ = hue.of.update({tally.title: loop.index0 % 6 + 1}) %}{% endfor %}
 <aside class="sidebar">
   {% include "nav_files.html" %}
   <a class="download" href="/reports/{{ key }}">Back to the report</a>
@@ -35,7 +33,7 @@
       {% for index, file, issues in rows %}
       <tr>
         <td class="file"><a href="/reports/{{ key }}/files/{{ index }}">{{ file }}</a></td>
-        <td>{% if issues %}<span class="pills">{% for title, count in issues.errors %}<span class="pill hue-{{ hue.of.get(title, 6) }}">{{ title }} <b>{{ count }}</b></span>{% endfor %}</span>{% else %}<span class="ok-text">no errors</span>{% endif %}</td>
+        <td>{% if issues %}<span class="pills">{% for title, count in issues.errors %}<span class="pill">{{ title }} <b>{{ count }}</b></span>{% endfor %}</span>{% else %}<span class="ok-text">no errors</span>{% endif %}</td>
         <td class="number">{{ issues.total if issues else "–" }}</td>
         <td class="number">{{ (issues.warnings or "–") if issues else "–" }}</td>
       </tr>

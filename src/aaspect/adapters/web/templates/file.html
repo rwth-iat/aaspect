@@ -13,7 +13,7 @@
   <p class="sidebar-title">This file</p>
   <ul>
     {% for section in sections %}
-    <li><a class="hue-{{ loop.index0 % 6 + 1 }}" href="#section-{{ section.key }}"><span class="dot status-{{ section.status.value }}" aria-hidden="true"></span>{{ section.title }}{% if ns.errors[section.key] %}<span class="badge" title="{{ ns.errors[section.key] }} error location{{ "s" if ns.errors[section.key] != 1 }} in this file">{{ ns.errors[section.key] }}</span>{% endif %}</a></li>
+    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% if ns.errors[section.key] %}<span class="badge" title="{{ ns.errors[section.key] }} error location{{ "s" if ns.errors[section.key] != 1 }} in this file">{{ ns.errors[section.key] }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
   {% include "nav_files.html" %}
@@ -30,13 +30,13 @@
     {% if not report.finished %} · the analysis is still running{% elif not summary.complete %} · not every analysis completed{% endif %}</p>
   {% if summary.unlisted and not ns.total %}<p class="hint">{{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so this file may hold content with errors listed under another file.</p>{% endif %}
   {% if ns.total %}
-  <p class="pills">{% for section in sections %}{% if ns.errors[section.key] %}<span class="pill hue-{{ loop.index0 % 6 + 1 }}">{{ section.title }} <b>{{ ns.errors[section.key] }}</b></span>{% endif %}{% endfor %}</p>
+  <p class="pills">{% for section in sections %}{% if ns.errors[section.key] %}<span class="pill">{{ section.title }} <b>{{ ns.errors[section.key] }}</b></span>{% endif %}{% endfor %}</p>
   {% endif %}
 </header>
 
 {% for section in sections %}
-<section class="panel section hue-{{ loop.index0 % 6 + 1 }}" id="section-{{ section.key }}">
-  <div class="section-head"><h2>{{ section.title }}</h2><span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span></div>
+<section class="panel section" id="section-{{ section.key }}">
+  <div class="section-head"><h2>{{ section.title }}</h2>{% if section.status.value != "completed" %}<span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span>{% endif %}</div>
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>
   {% elif not section.blocks %}<p class="empty">{{ "Nothing in this file." if section.status.value == "completed" else "Not run yet." }}</p>
   {% endif %}

@@ -30,6 +30,8 @@ th, td { white-space: normal; overflow-wrap: break-word; }
    instead of 24 s. Numbers get a narrow column, text shares the rest. */
 table { table-layout: fixed; width: 100%; }
 th.number { width: 7.5rem; }
+/* The renderer left the capped box wider than its table; on paper it spans the page like the rest. */
+.tally-wrap { max-width: none; }
 table.matrix th.number, table.matrix td.number { width: auto; }
 /* Names cut short on screen keep their hover title; paper has none, and names that differ
    only at the end (template versions) must stay apart. */

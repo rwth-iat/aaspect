@@ -79,7 +79,7 @@ class TestTemplates(unittest.TestCase):
             html,
             r'<td class="file"><a href="/reports/k/files/0">a.json</a></td>\s*'
             r'<td><span class="pills">'
-            r'<span class="pill hue-1">Schema',
+            r'<span class="pill">Schema',
         )
         self.assertIn("Not every analysis completed", html)
 

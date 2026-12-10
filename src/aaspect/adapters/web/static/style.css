@@ -172,7 +172,6 @@ button:disabled { opacity: 0.5; cursor: wait; }
 .sidebar li a:hover { background: var(--raised); }
 .badge { margin-left: auto; background: var(--error); color: var(--panel); font-size: 0.75rem; font-weight: 700; padding: 0 0.45rem; border-radius: 3px; }
 .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--muted); flex: none; }
-.dot.status-completed { background: var(--ok); }
 .dot.status-failed { background: var(--error); }
 .dot.status-running { background: var(--accent); }
 .download { display: block; text-align: center; padding: 0.5rem; border: 1px solid var(--accent); border-radius: 4px; text-decoration: none; font-size: 0.875rem; font-weight: 600; }
@@ -214,7 +213,6 @@ section > details[data-section] > summary { cursor: pointer; list-style: none; d
 section > details[data-section] > summary::-webkit-details-marker { display: none; }
 section > details[data-section] > summary h2 { margin: 0; font-size: 1.3rem; }
 .status { font-size: 0.8125rem; padding: 0.05rem 0.55rem; border-radius: 3px; border: 1px solid currentColor; color: var(--muted); white-space: nowrap; }
-.status-completed { color: var(--ok); }
 .status-failed { color: var(--error); }
 .status-running { color: var(--accent); }
 .reason { color: var(--error); }
@@ -265,25 +263,10 @@ table.tally td.has-errors { color: var(--error); font-weight: 700; }
 
 table.files td.file { overflow-wrap: anywhere; }
 .pills { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-.pill { font-size: 0.8125rem; padding: 0 0.5rem; border-radius: 3px; background: var(--error-soft); color: var(--error); white-space: nowrap; }
-.pill b { font-weight: 700; }
-.pill-warning { background: var(--warning-soft); color: var(--warning); }
+.pills { gap: 0.2rem 1rem; }
+.pill { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+.pill b { font-weight: 700; color: var(--error); }
 
-/* One colour per analysis, set by its position in the report: the inks of a drawing set. */
-.hue-1 { --hue: #1e5aa8; } .hue-2 { --hue: #6b4c9a; } .hue-3 { --hue: #0f7c7a; }
-.hue-4 { --hue: #b35a1f; } .hue-5 { --hue: #a23e6e; } .hue-6 { --hue: #56636b; }
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hue-1 { --hue: #7aa9e6; } :root:not([data-theme="light"]) .hue-2 { --hue: #ad93d6; }
-  :root:not([data-theme="light"]) .hue-3 { --hue: #4fc0bd; } :root:not([data-theme="light"]) .hue-4 { --hue: #e59a62; }
-  :root:not([data-theme="light"]) .hue-5 { --hue: #e083b0; } :root:not([data-theme="light"]) .hue-6 { --hue: #9ba7ae; }
-}
-@media screen {
-  :root[data-theme="dark"] .hue-1 { --hue: #7aa9e6; } :root[data-theme="dark"] .hue-2 { --hue: #ad93d6; }
-  :root[data-theme="dark"] .hue-3 { --hue: #4fc0bd; } :root[data-theme="dark"] .hue-4 { --hue: #e59a62; }
-  :root[data-theme="dark"] .hue-5 { --hue: #e083b0; } :root[data-theme="dark"] .hue-6 { --hue: #9ba7ae; }
-}
-[class*="hue-"] { --hue-soft: color-mix(in srgb, var(--hue) 13%, transparent); }
-.pill[class*="hue-"] { background: var(--hue-soft); color: var(--hue); }
 
 .sev { font-size: 0.75rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 3px; background: var(--raised); }
 .severity-error .sev, .sev-error { background: var(--error); color: var(--panel); }
@@ -333,9 +316,7 @@ meter::-moz-meter-bar { background: var(--accent); border-radius: 0; }
   .bars meter { display: none; }
   .content { padding: 1rem; }
 }
-.sidebar li a[class*="hue-"] { box-shadow: inset 3px 0 0 var(--hue); border-radius: 0 3px 3px 0; }
-section.section[class*="hue-"] { border-top: 3px solid var(--hue); }
-section.section[class*="hue-"] > details > summary h2 { color: var(--text); }
+section.section { border-top: 2px solid var(--rule); }
 
 /* Charts: charts sit side by side, tables and figures take the full width. */
 .blocks { display: grid; gap: 0; }

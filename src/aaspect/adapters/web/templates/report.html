@@ -9,9 +9,9 @@
 <aside class="sidebar">
   <p class="sidebar-title">Report</p>
   <ul>
-    <li><a href="#summary"><span class="dot status-completed" aria-hidden="true"></span>Summary</a></li>
+    <li><a href="#summary">Summary</a></li>
     {% for section in report.sections %}
-    <li><a class="hue-{{ loop.index0 % 6 + 1 }}" href="#section-{{ section.key }}"><span class="dot status-{{ section.status.value }}" aria-hidden="true"></span>{{ section.title }}{% set errors = section.blocks | select("finding") | selectattr("severity.value", "equalto", "error") | list | length %}{% if errors %}<span class="badge" title="{{ errors }} error finding{{ "s" if errors != 1 }}">{{ errors }}</span>{% endif %}</a></li>
+    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% set errors = section.blocks | select("finding") | selectattr("severity.value", "equalto", "error") | list | length %}{% if errors %}<span class="badge" title="{{ errors }} error finding{{ "s" if errors != 1 }}">{{ errors }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
   {% include "nav_files.html" %}
@@ -49,9 +49,9 @@
 {% include "summary.html" %}
 
 {% for section in report.sections %}
-<section class="panel section hue-{{ loop.index0 % 6 + 1 }}" id="section-{{ section.key }}">
+<section class="panel section" id="section-{{ section.key }}">
 <details open data-section="{{ section.key }}">
-  <summary><h2>{{ section.title }}</h2><span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span></summary>
+  <summary><h2>{{ section.title }}</h2>{% if section.status.value != "completed" %}<span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span>{% endif %}</summary>
   {% if section.reason %}<p class="reason">{{ section.reason }}</p>{% endif %}
   {% if export is defined %}
   {# On paper every finding prints open, so a few of each keep a rule to a page or two; the JSON has all. #}

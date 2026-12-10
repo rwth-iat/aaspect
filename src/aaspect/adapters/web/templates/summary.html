@@ -1,7 +1,4 @@
 {% set failing = summary.failing | length %}
-{# One colour per analysis, the same in pills and sections. #}
-{% set hue = namespace(of={}) %}
-{% for tally in summary.sections %}{% set _ = hue.of.update({tally.title: loop.index0 % 6 + 1}) %}{% endfor %}
 <section class="panel summary" id="summary" aria-label="Summary">
   <div class="verdict">
     <div class="ring {{ "ring-pending" if not (report.finished and summary.complete) else ("ring-pass" if summary.clean else "ring-fail") }}">
@@ -53,7 +50,7 @@
       {% for issues in summary.failing[:max_rows] %}
       <tr>
         <td class="file">{% if export is defined %}{{ issues.file }}{% else %}<a href="/reports/{{ key }}/files/{{ issues.index }}">{{ issues.file }}</a>{% endif %}</td>
-        <td><span class="pills">{% for title, count in issues.errors %}<span class="pill hue-{{ hue.of.get(title, 6) }}">{{ title }} <b>{{ count }}</b></span>{% endfor %}</span></td>
+        <td><span class="pills">{% for title, count in issues.errors %}<span class="pill">{{ title }} <b>{{ count }}</b></span>{% endfor %}</span></td>
         <td class="number">{{ issues.total }}</td>
         <td class="number">{{ issues.warnings or "–" }}</td>
       </tr>
