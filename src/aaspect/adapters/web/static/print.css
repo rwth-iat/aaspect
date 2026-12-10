@@ -63,3 +63,6 @@ div.stack > span { display: block; }
 /* Equal columns gave a template's name a few letters per line; it takes what the counts leave. */
 table.matrix th:first-child { width: 30%; }
 table.matrix th { overflow-wrap: normal; font-size: 0.75rem; }
+/* The PDF renderer does not centre grid items, so the stamp's number sat at its right edge. */
+.ring { display: block; }
+.ring-number, .ring-of { display: block; margin: 0 auto; }
