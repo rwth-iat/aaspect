@@ -15,9 +15,9 @@ page of its own. The report downloads as **JSON** or **PDF**; the PDF holds the 
 page, not the pages per file.
 
 <p>
-  <a href="docs/images/report-page.png"><img src="docs/images/report-page.png" width="55%"
+  <a href="docs/images/report-page.png"><img src="docs/images/report-page.png" width="360"
     alt="Report page of the demo file: the verdict, error counts per analysis, the files with errors, then the first section with its findings"></a>
-  <a href="docs/images/analytics.png"><img src="docs/images/analytics.png" width="43%"
+  <a href="docs/images/analytics.png"><img src="docs/images/analytics.png" width="282"
     alt="Analytics of the demo file: object counts, nesting depth, and the shares of text values, submodel origins and semanticId schemes and dictionaries"></a>
 </p>
 
