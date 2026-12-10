@@ -49,6 +49,8 @@ def _finding(checked: CheckResult) -> Finding:
         if checked.files is not None:
             message += f" in {_count(checked.files, 'file')}"
         message += "."
+    elif checked.files is not None and checked.files > 1:
+        message += f" In {checked.files:,} files."
     if shared:
         message += (
             f" {_count(shared, 'problem')} found in several files, each listed once with the"

@@ -159,6 +159,20 @@ class TestSection(unittest.TestCase):
         self.assertNotIn("occurrence", finding.message)
         self.assertTrue(finding.message.endswith("."), finding.message)
 
+    def test_the_file_spread_stays_when_the_count_goes(self) -> None:
+        blocks = lint_blocks(
+            _lint(
+                _env(_submodel("https://a.org/one ")),
+                _env(_submodel("https://a.org/two ")),
+                template_ids=set(),
+            )
+        )
+        finding = blocks[1]
+        assert isinstance(finding, Finding)
+        self.assertEqual(len(finding.locations), 2)
+        self.assertNotIn("occurrence", finding.message)
+        self.assertTrue(finding.message.endswith(" In 2 files."), finding.message)
+
     def test_element_paths_lead_to_the_attribute(self) -> None:
         element = {"modelType": "Property", "idShort": "P", "qualifiers": [{"type": "Cardinality"}]}
         blocks = lint_blocks(
