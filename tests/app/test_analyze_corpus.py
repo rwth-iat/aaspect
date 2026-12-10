@@ -79,7 +79,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
             "Internal error (ConnectionError); the server log has the details.",
         )
         self.assertEqual(report.sections[2].reason, "The graph import failed.")
-        self.assertEqual(report.sections[3].reason, "The graph import failed.")
+        self.assertEqual(report.sections[4].reason, "The graph import failed.")
 
     def test_only_errors_written_for_the_report_show_their_text(self) -> None:
         graph = RecordingGraph(ShownError("The graph database failed."))
@@ -143,7 +143,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [s.status for s in report.sections[1:4]],
+            [report.sections[i].status for i in (1, 2, 4)],
             [SectionStatus.COMPLETED] * 3,
         )
 
@@ -158,7 +158,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [s.status for s in report.sections[1:4]],
+            [report.sections[i].status for i in (1, 2, 4)],
             [SectionStatus.COMPLETED, SectionStatus.FAILED, SectionStatus.COMPLETED],
         )
         self.assertEqual(
@@ -183,7 +183,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         )
         report = analyze.run(UPLOADS, AUTO)
         self.assertEqual(
-            [s.status for s in report.sections[1:4]],
+            [report.sections[i].status for i in (1, 2, 4)],
             [SectionStatus.COMPLETED, SectionStatus.COMPLETED, SectionStatus.FAILED],
         )
 
@@ -204,15 +204,15 @@ class TestAnalyzeCorpus(unittest.TestCase):
         self.assertEqual(
             states,
             [
-                ("waiting", "waiting", "waiting", "waiting", "not_configured"),
-                ("running", "waiting", "waiting", "waiting", "not_configured"),
-                ("completed", "running", "waiting", "waiting", "not_configured"),
-                ("completed", "running", "waiting", "waiting", "not_configured"),
-                ("completed", "completed", "waiting", "waiting", "not_configured"),
-                ("completed", "completed", "waiting", "running", "not_configured"),
-                ("completed", "completed", "waiting", "completed", "not_configured"),
-                ("completed", "completed", "running", "completed", "not_configured"),
-                ("completed", "completed", "completed", "completed", "not_configured"),
+                ("waiting", "waiting", "waiting", "not_configured", "waiting"),
+                ("running", "waiting", "waiting", "not_configured", "waiting"),
+                ("completed", "running", "waiting", "not_configured", "waiting"),
+                ("completed", "running", "waiting", "not_configured", "waiting"),
+                ("completed", "completed", "waiting", "not_configured", "waiting"),
+                ("completed", "completed", "waiting", "not_configured", "running"),
+                ("completed", "completed", "waiting", "not_configured", "completed"),
+                ("completed", "completed", "running", "not_configured", "completed"),
+                ("completed", "completed", "completed", "not_configured", "completed"),
             ],
         )
         self.assertTrue(report.finished)

@@ -40,8 +40,9 @@ _TITLES = {
     _SCHEMA: schema_check.SECTION_TITLE,
     _LINT: lint.SECTION_TITLE,
     _CONSTRAINTS: constraint_check.SECTION_TITLE,
-    _ANALYTICS: analytics.SECTION_TITLE,
+    # Problems before statistics: the report reads in this order, whatever order steps run.
     _TEMPLATES: template_conformance.SECTION_TITLE,
+    _ANALYTICS: analytics.SECTION_TITLE,
 }
 _AFTER_IMPORT = (_CONSTRAINTS, _ANALYTICS, _TEMPLATES)
 
