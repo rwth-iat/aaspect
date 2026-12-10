@@ -26,7 +26,8 @@ def after_import(
     """(section key, step) pairs, cheapest first: the constraint check can take what is
     left of the time. Template conformance only with a template source; analytics then
     names the templates submodels follow. `seconds_left` of the analysis bound the wait
-    for templates still being downloaded. The lint, fed during the import, only reports."""
+    for templates still being downloaded. The lint, fed during the import, only reports,
+    together with the import."""
     steps: list[Step] = []
     catalogue = (
         None if templates is None else template_conformance.load_catalogue(templates, seconds_left)

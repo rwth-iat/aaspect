@@ -47,7 +47,7 @@ class TestAnalyzeCorpus(unittest.TestCase):
         self.assertEqual(report.sections[1].status, SectionStatus.NOT_CONFIGURED)
         self.assertEqual(report.sections[2].status, SectionStatus.NOT_CONFIGURED)
 
-    def test_graph_import_runs_in_a_graph_of_its_own(self) -> None:
+    def test_import_and_lint_run_in_a_graph_of_their_own(self) -> None:
         store = FakeStore()
         analyze = AnalyzeCorpus(
             FakeReader(CORPUS),
@@ -204,28 +204,27 @@ class TestAnalyzeCorpus(unittest.TestCase):
         self.assertEqual(
             states,
             [
-                ("waiting", "waiting", "waiting", "waiting", "not_configured", "waiting"),
-                ("running", "waiting", "waiting", "waiting", "not_configured", "waiting"),
-                ("completed", "running", "waiting", "waiting", "not_configured", "waiting"),
-                ("completed", "completed", "waiting", "waiting", "not_configured", "waiting"),
-                ("completed", "completed", "waiting", "waiting", "not_configured", "running"),
-                ("completed", "completed", "waiting", "waiting", "not_configured", "completed"),
-                ("completed", "completed", "waiting", "running", "not_configured", "completed"),
-                ("completed", "completed", "waiting", "completed", "not_configured", "completed"),
-                ("completed", "completed", "running", "completed", "not_configured", "completed"),
-                ("completed", "completed", "completed", "completed", "not_configured", "completed"),
+                ("waiting", "waiting", "waiting", "waiting", "not_configured"),
+                ("running", "waiting", "waiting", "waiting", "not_configured"),
+                ("completed", "running", "waiting", "waiting", "not_configured"),
+                ("completed", "running", "waiting", "waiting", "not_configured"),
+                ("completed", "completed", "waiting", "waiting", "not_configured"),
+                ("completed", "completed", "waiting", "running", "not_configured"),
+                ("completed", "completed", "waiting", "completed", "not_configured"),
+                ("completed", "completed", "running", "completed", "not_configured"),
+                ("completed", "completed", "completed", "completed", "not_configured"),
             ],
         )
         self.assertTrue(report.finished)
 
-    def test_unconfigured_graph_import_shows_from_the_start(self) -> None:
+    def test_unconfigured_lint_shows_from_the_start(self) -> None:
         states: list[str] = []
         AnalyzeCorpus(FakeReader(CORPUS), FakeValidator({}), "0.1.0").run(
             UPLOADS, AUTO, lambda r: states.append(r.sections[1].status.value)
         )
         self.assertEqual(states, ["not_configured"] * 3)
 
-    def test_time_limit_reaches_the_graph_import(self) -> None:
+    def test_time_limit_reaches_the_import(self) -> None:
         analyze = AnalyzeCorpus(
             FakeReader(CORPUS),
             FakeValidator({}),

@@ -6,7 +6,6 @@ from collections.abc import Callable, Sequence
 from aaspect.app import (
     analytics,
     constraint_check,
-    graph_import_section,
     lint,
     schema_check,
     template_conformance,
@@ -30,23 +29,21 @@ logger = logging.getLogger(__name__)
 type Progress = Callable[[Report], None]
 type Publish = Callable[[str, Section], Report]
 
-_SCHEMA, _GRAPH, _CONSTRAINTS, _ANALYTICS, _TEMPLATES, _LINT = (
+_SCHEMA, _LINT, _CONSTRAINTS, _ANALYTICS, _TEMPLATES = (
     schema_check.SECTION_KEY,
-    graph_import_section.SECTION_KEY,
+    lint.SECTION_KEY,
     constraint_check.SECTION_KEY,
     analytics.SECTION_KEY,
     template_conformance.SECTION_KEY,
-    lint.SECTION_KEY,
 )
 _TITLES = {
     _SCHEMA: schema_check.SECTION_TITLE,
-    _GRAPH: graph_import_section.SECTION_TITLE,
+    _LINT: lint.SECTION_TITLE,
     _CONSTRAINTS: constraint_check.SECTION_TITLE,
     _ANALYTICS: analytics.SECTION_TITLE,
     _TEMPLATES: template_conformance.SECTION_TITLE,
-    _LINT: lint.SECTION_TITLE,
 }
-_AFTER_IMPORT = (_CONSTRAINTS, _ANALYTICS, _TEMPLATES, _LINT)
+_AFTER_IMPORT = (_CONSTRAINTS, _ANALYTICS, _TEMPLATES)
 
 
 class AnalyzeCorpus:
@@ -107,10 +104,10 @@ class AnalyzeCorpus:
         publish(_SCHEMA, _running(_SCHEMA))
         corpus = self._reader.read(uploads)
         schema = self._check_schema(corpus, version_choice, expired)
-        if sections[_GRAPH].status is not SectionStatus.WAITING:
+        if sections[_LINT].status is not SectionStatus.WAITING:
             return publish(_SCHEMA, schema.section)
         sections[_SCHEMA] = schema.section
-        publish(_GRAPH, _running(_GRAPH))
+        publish(_LINT, _running(_LINT))
         versions = (
             None
             if schema.section.status is SectionStatus.FAILED
@@ -162,7 +159,6 @@ class AnalyzeCorpus:
                 imported = import_corpus(
                     corpus.documents, self._parser, graph, expired, corpus_lint.observe
                 )
-                publish(_GRAPH, graph_import_section.import_section(imported))
                 steps = after_import(
                     graph,
                     imported,
@@ -179,7 +175,7 @@ class AnalyzeCorpus:
                     done.add(key)
         except Exception as error:  # One failing analysis must not take the whole report down.
             if imported is None:
-                publish(_GRAPH, _failed(_GRAPH, error))
+                publish(_LINT, _failed(_LINT, error))
             # Dropping the database can fail after the steps have finished.
             for key in _AFTER_IMPORT:
                 waiting = self._waiting(key, templates is not None)

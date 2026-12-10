@@ -32,8 +32,15 @@ def _copied() -> Environment:
     return {"submodels": [{"id": _TEMPLATE_ID, "modelType": "Submodel"}]}
 
 
+_NOTHING_IMPORTED = ImportResult(0, (), (), ())
+
+
 def _rule_ids(blocks: tuple[Any, ...]) -> list[str]:
     return [block.rule_id for block in blocks if isinstance(block, Finding)]
+
+
+def _overview(blocks: tuple[Any, ...]) -> Table:
+    return next(b for b in blocks if isinstance(b, Table) and b.title.startswith("Lint checks"))
 
 
 class TestCorpusLint(unittest.TestCase):
@@ -41,19 +48,17 @@ class TestCorpusLint(unittest.TestCase):
         corpus_lint = CorpusLint()
         corpus_lint.observe("a.json", _copied())
         catalogue = Catalogue([TemplateFile("X 1.0", Tier.CURRENT, _TEMPLATE)])
-        section = corpus_lint.section(catalogue)
+        section = corpus_lint.section(catalogue, _NOTHING_IMPORTED)
         self.assertEqual((section.key, section.status), (SECTION_KEY, SectionStatus.COMPLETED))
         self.assertEqual(_rule_ids(section.blocks), ["LINT-ID-TEMPLATE"])
-        overview = section.blocks[0]
-        assert isinstance(overview, Table)
-        self.assertEqual(overview.title, "Lint checks over 1 file")
+        self.assertEqual(_overview(section.blocks).title, "Lint checks over 1 file")
 
     def test_without_templates_the_template_check_is_named(self) -> None:
         for catalogue in (None, ValueError("down")):
             with self.subTest(catalogue=catalogue):
                 corpus_lint = CorpusLint()
                 corpus_lint.observe("a.json", _copied())
-                section = corpus_lint.section(catalogue)
+                section = corpus_lint.section(catalogue, _NOTHING_IMPORTED)
                 self.assertEqual(_rule_ids(section.blocks), ["lint-templates-unavailable"])
 
     def test_a_linter_failure_skips_only_its_document(self) -> None:
@@ -63,15 +68,13 @@ class TestCorpusLint(unittest.TestCase):
             corpus_lint.observe("b.json", BrokenEnvironment())
             corpus_lint.observe("c.json", _copied())
         self.assertNotIn("linter bug", "".join(logs.output))
-        section = corpus_lint.section(None)
+        section = corpus_lint.section(None, _NOTHING_IMPORTED)
         self.assertEqual(section.status, SectionStatus.COMPLETED)
         failed = next(
             b for b in section.blocks if isinstance(b, Finding) and b.rule_id == "lint-failed"
         )
         self.assertEqual([location.file for location in failed.locations], ["b.json"])
-        overview = section.blocks[0]
-        assert isinstance(overview, Table)
-        self.assertEqual(overview.title, "Lint checks over 3 files")
+        self.assertEqual(_overview(section.blocks).title, "Lint checks over 3 files")
 
     def test_files_not_linted_are_named(self) -> None:
         failures = (
@@ -85,6 +88,24 @@ class TestCorpusLint(unittest.TestCase):
             b for b in section.blocks if isinstance(b, Finding) and b.rule_id == "lint-coverage"
         )
         self.assertEqual([location.file for location in coverage.locations], ["bad.json"])
+
+    def test_import_comes_first_in_the_section(self) -> None:
+        failures = (ReadFailure("bad.json", "Not imported: broken"),)
+        section = CorpusLint().section(None, ImportResult(0, (), failures, ()))
+        first = section.blocks[0]
+        assert isinstance(first, Table)
+        self.assertEqual(first.title, "Import")
+        self.assertIn("not-imported", _rule_ids(section.blocks))
+
+    def test_names_every_file_only_without_lint_errors(self) -> None:
+        clean = CorpusLint()
+        clean.observe("a.json", {"submodels": []})
+        self.assertTrue(clean.section(None, _NOTHING_IMPORTED).names_every_file)
+        broken = CorpusLint()
+        broken.observe("a.json", {"submodels": [{"id": " x", "modelType": "Submodel"}]})
+        section = broken.section(None, _NOTHING_IMPORTED)
+        self.assertIn("LINT-WS-ID", _rule_ids(section.blocks))
+        self.assertFalse(section.names_every_file)
 
     def test_files_imported_late_but_linted_are_not_named(self) -> None:
         corpus_lint = CorpusLint()
@@ -113,14 +134,14 @@ class TestImportFeedsTheLint(unittest.TestCase):
 
 
 class TestInTheReport(unittest.TestCase):
-    def test_lint_section_follows_the_others(self) -> None:
+    def test_lint_section_follows_the_schema_check(self) -> None:
         report = _analyze(FixedTemplates([TemplateFile("X 1.0", Tier.CURRENT, _TEMPLATE)])).run(
             UPLOADS, AUTO
         )
-        self.assertEqual(report.sections[-1].key, SECTION_KEY)
-        self.assertEqual(report.sections[-1].status, SectionStatus.COMPLETED)
+        self.assertEqual(report.sections[1].key, SECTION_KEY)
+        self.assertEqual(report.sections[1].status, SectionStatus.COMPLETED)
 
-    def test_skipped_with_the_graph_import(self) -> None:
+    def test_fails_with_the_graph_import(self) -> None:
         report = AnalyzeCorpus(
             FakeReader(CORPUS),
             FakeValidator({}),
@@ -128,7 +149,7 @@ class TestInTheReport(unittest.TestCase):
             graph_store=BrokenStore(),
             parser=FakeParser({}),
         ).run(UPLOADS, AUTO)
-        self.assertEqual(report.sections[-1].status, SectionStatus.SKIPPED)
+        self.assertEqual(report.sections[1].status, SectionStatus.FAILED)
 
 
 if __name__ == "__main__":

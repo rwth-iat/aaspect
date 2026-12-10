@@ -1,8 +1,9 @@
-"""Lint the documents of a corpus while the import reads them, and report it afterward."""
+"""Lint the documents of a corpus while the import reads them, and report both afterward."""
 
 import logging
 import traceback
 
+from aaspect.app.import_blocks import import_blocks
 from aaspect.app.import_corpus import ImportResult
 from aaspect.domain.blocks import Finding, Location, Severity
 from aaspect.domain.id_collisions import Environment
@@ -38,15 +39,30 @@ class CorpusLint:
             stack = "".join(traceback.format_tb(error.__traceback__))
             logger.error("Lint failed on a document: %s\n%s", type(error).__name__, stack)
 
-    def section(
-        self, catalogue: Catalogue | Exception | None, imported: ImportResult | None = None
-    ) -> Section:
-        """`catalogue`: the templates the corpus was checked against, an exception if
-        they could not be loaded, None without templates."""
+    def section(self, catalogue: Catalogue | Exception | None, imported: ImportResult) -> Section:
+        """The import's blocks, then the lint's. `catalogue`: the templates the corpus was
+        checked against, an exception if they could not be loaded, None without templates."""
         template_ids = catalogue.submodel_ids if isinstance(catalogue, Catalogue) else None
-        blocks = [*lint_blocks(self._linter.finish(template_ids))]
+        linted = lint_blocks(self._linter.finish(template_ids))
+        blocks = (*import_blocks(imported), *linted, *self._gaps(imported))
+        # The import names each document it could not import; a lint error lists each
+        # problem once with the first of its files, so not every file it affects.
+        names_every_file = not any(
+            isinstance(block, Finding) and block.severity is Severity.ERROR for block in linted
+        )
+        return Section(
+            SECTION_KEY,
+            SECTION_TITLE,
+            SectionStatus.COMPLETED,
+            blocks,
+            names_every_file=names_every_file,
+        )
+
+    def _gaps(self, imported: ImportResult) -> list[Finding]:
+        """The documents the lint did not cover."""
+        gaps: list[Finding] = []
         if self._failed:
-            blocks.append(
+            gaps.append(
                 Finding(
                     "lint-failed",
                     Severity.WARNING,
@@ -57,17 +73,17 @@ class CorpusLint:
             )
         unlinted = [
             failure.source
-            for failure in (imported.not_imported if imported is not None else ())
+            for failure in imported.not_imported
             if failure.source not in self._observed
         ]
         if unlinted:
-            blocks.append(
+            gaps.append(
                 Finding(
                     "lint-coverage",
                     Severity.INFO,
                     f"{len(unlinted):,} files not linted: the import could not read them, or"
-                    " refused them for their size or the time limit (see Graph import).",
+                    " refused them for their size or the time limit.",
                     tuple(Location(file=label) for label in unlinted[:1_000]),
                 )
             )
-        return Section(SECTION_KEY, SECTION_TITLE, SectionStatus.COMPLETED, tuple(blocks))
+        return gaps

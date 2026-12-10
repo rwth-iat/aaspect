@@ -1,20 +1,17 @@
-"""The report section of the graph import."""
+"""What the graph import reports: counts, repeated ids, documents not imported."""
 
 from collections.abc import Iterator
 
 from aaspect.app.import_corpus import ImportResult
-from aaspect.domain.blocks import Finding, Location, Severity, Table
+from aaspect.domain.blocks import Block, Finding, Location, Severity, Table
 from aaspect.domain.id_collisions import Collision, Occurrence
-from aaspect.domain.report import Section, SectionStatus
 
-SECTION_KEY = "graph-import"
-SECTION_TITLE = "Graph import"
 # A corpus can hold 100,000 ids; the long tail of small repeats says little.
 _MAX_REPEATED_ROWS = 100
 _CONCEPT = "ConceptDescription"
 
 
-def import_section(result: ImportResult) -> Section:
+def import_blocks(result: ImportResult) -> tuple[Block, ...]:
     summary = Table(
         "Import",
         ("Documents imported", "Documents not imported", "Ids with different contents"),
@@ -40,11 +37,7 @@ def import_section(result: ImportResult) -> Section:
         )
     )
     repeated = tuple(table for table in _repeated(result.occurrences) if table.rows)
-    blocks = (summary, *repeated, *unfinished, *not_imported, *collisions)
-    # Its only errors are documents not imported, each named.
-    return Section(
-        SECTION_KEY, SECTION_TITLE, SectionStatus.COMPLETED, blocks, names_every_file=True
-    )
+    return (summary, *repeated, *unfinished, *not_imported, *collisions)
 
 
 def _repeated(occurrences: tuple[Occurrence, ...]) -> tuple[Table, Table]:

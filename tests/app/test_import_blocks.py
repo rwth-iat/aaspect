@@ -1,6 +1,6 @@
 import unittest
 
-from aaspect.app.graph_import_section import import_section
+from aaspect.app.import_blocks import import_blocks
 from aaspect.app.import_corpus import ImportResult, import_corpus
 from aaspect.domain.blocks import Finding, Location, Severity, Table
 from aaspect.domain.corpus import ReadFailure
@@ -22,9 +22,7 @@ class TestFirstContentNotImported(unittest.TestCase):
         self.assertEqual(
             result.collisions, (Collision("x", (("b.json",), ("c.json",)), first_missing=True),)
         )
-        section = import_section(result)
-        self.assertTrue(section.names_every_file)
-        first = section.blocks[-2]
+        first = import_blocks(result)[-2]
         assert isinstance(first, Finding)
         self.assertIn("lead nowhere", first.message)
         self.assertNotIn("lead to this content", first.message)
@@ -34,7 +32,7 @@ class TestFirstContentNotImported(unittest.TestCase):
         self.assertEqual(result.collisions, (Collision("x", (("b.json",),), first_missing=True),))
 
 
-class TestImportSection(unittest.TestCase):
+class TestImportBlocks(unittest.TestCase):
     def test_lists_counts_failures_and_collisions(self) -> None:
         result = ImportResult(
             imported=3,
@@ -47,7 +45,7 @@ class TestImportSection(unittest.TestCase):
             ),
         )
 
-        summary, repeated, concepts, failure, first, second = import_section(result).blocks
+        summary, repeated, concepts, failure, first, second = import_blocks(result)
 
         assert isinstance(summary, Table) and isinstance(first, Finding)
         assert isinstance(second, Finding)
@@ -70,14 +68,12 @@ class TestImportSection(unittest.TestCase):
 
     def test_lists_without_repeats_are_left_out(self) -> None:
         once = (Occurrence("x", "x", "Submodel", 1, 0, "a.json"),)
-        tables = [
-            b for b in import_section(ImportResult(1, (), (), once)).blocks if isinstance(b, Table)
-        ]
+        tables = [b for b in import_blocks(ImportResult(1, (), (), once)) if isinstance(b, Table)]
         self.assertEqual([table.title for table in tables], ["Import"])
 
     def test_unfinished_import_is_named(self) -> None:
         result = ImportResult(1, (), (), (), finished=False)
-        [warning] = [b for b in import_section(result).blocks if isinstance(b, Finding)]
+        [warning] = [b for b in import_blocks(result) if isinstance(b, Finding)]
         self.assertEqual(
             (warning.rule_id, warning.severity), ("analysis-time-limit", Severity.WARNING)
         )
