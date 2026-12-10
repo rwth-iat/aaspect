@@ -88,6 +88,7 @@ class TestCorpusLint(unittest.TestCase):
             b for b in section.blocks if isinstance(b, Finding) and b.rule_id == "lint-coverage"
         )
         self.assertEqual([location.file for location in coverage.locations], ["bad.json"])
+        self.assertTrue(coverage.message.startswith("1 file not linted: "), coverage.message)
 
     def test_import_comes_first_in_the_section(self) -> None:
         failures = (ReadFailure("bad.json", "Not imported: broken"),)

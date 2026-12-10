@@ -77,12 +77,17 @@ class CorpusLint:
             if failure.source not in self._observed
         ]
         if unlinted:
+            files, them, their = (
+                ("1 file", "it", "its")
+                if len(unlinted) == 1
+                else (f"{len(unlinted):,} files", "them", "their")
+            )
             gaps.append(
                 Finding(
                     "lint-coverage",
                     Severity.INFO,
-                    f"{len(unlinted):,} files not linted: the import could not read them, or"
-                    " refused them for their size or the time limit.",
+                    f"{files} not linted: the import could not read {them}, or refused {them}"
+                    f" for {their} size or the time limit.",
                     tuple(Location(file=label) for label in unlinted[:1_000]),
                 )
             )
