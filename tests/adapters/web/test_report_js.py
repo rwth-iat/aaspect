@@ -49,14 +49,16 @@ class TestCheck(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "Node.js is not installed")
-class TestReadFlipped(unittest.TestCase):
-    def test_broken_storage_value_means_nothing_flipped(self) -> None:
-        storage = "{ getItem: () => '{not json' }"
-        self.assertEqual(_run(f"[...m.readFlipped({storage}, 'key')]"), [])
+class TestReadFolds(unittest.TestCase):
+    def test_broken_or_foreign_storage_value_means_nothing_stored(self) -> None:
+        for value in ("'{not json'", """'["schema"]'""", "'null'", """'{"schema": 1}'"""):
+            with self.subTest(value=value):
+                storage = f"{{ getItem: () => {value} }}"
+                self.assertEqual(_run(f"[...m.readFolds({storage}, 'key')]"), [])
 
-    def test_flipped_parts_are_read_back(self) -> None:
-        storage = """{ getItem: () => '["schema"]' }"""
-        self.assertEqual(_run(f"[...m.readFlipped({storage}, 'key')]"), ["schema"])
+    def test_stored_states_are_read_back(self) -> None:
+        storage = """{ getItem: () => '{"schema": false}' }"""
+        self.assertEqual(_run(f"[...m.readFolds({storage}, 'key')]"), [["schema", False]])
 
 
 _FOLDS = """
@@ -67,10 +69,11 @@ _FOLDS = """
   part.toggles = [];
   const section = part("schema", true);
   const stats = part("schema:statistics", false);
-  const other = part("lint:statistics", false);
+  const other = part("lint:statistics", true);
   const root = { dataset: { key: "k" }, querySelectorAll: () => [section, stats, other] };
   const stored = {};
-  const storage = { getItem: () => '["schema:statistics"]', setItem: (k, v) => { stored[k] = v; } };
+  const states = '{"schema:statistics": true, "lint:statistics": false}';
+  const storage = { getItem: () => states, setItem: (k, v) => { stored[k] = v; } };
   m.rememberFolds(root, storage);
   const restored = [section.open, stats.open, other.open];
   section.open = false;
@@ -82,10 +85,13 @@ _FOLDS = """
 
 @unittest.skipUnless(NODE, "Node.js is not installed")
 class TestRememberFolds(unittest.TestCase):
-    def test_restores_and_stores_parts_turned_from_their_default(self) -> None:
+    def test_restores_and_stores_the_state_of_parts_turned_from_their_default(self) -> None:
         self.assertEqual(
             _run(_FOLDS),
-            {"restored": [True, True, False], "stored": ["schema", "schema:statistics"]},
+            {
+                "restored": [True, True, False],
+                "stored": {"schema": False, "schema:statistics": True, "lint:statistics": False},
+            },
         )
 
 

@@ -9,13 +9,16 @@ function foldedKey(report) {
   return `aaspect-folded:${report}`;
 }
 
-// The stored ids are the parts turned away from how the page rendered them: a section is
-// open by default, its statistics folded unless the section has nothing else.
-function readFlipped(storage, report) {
+// Stored is the state of each part the reader turned away from how the page rendered it.
+// The state, not the turn: a section's statistics render folded once it has findings, so a
+// part the reader folded stays folded when its default changes between reloads.
+function readFolds(storage, report) {
   try {
-    return new Set(JSON.parse(storage.getItem(foldedKey(report)) || "[]"));
+    const stored = JSON.parse(storage.getItem(foldedKey(report)) || "{}");
+    if (stored === null || typeof stored !== "object" || Array.isArray(stored)) return new Map();
+    return new Map(Object.entries(stored).filter(([, open]) => typeof open === "boolean"));
   } catch {
-    return new Set();
+    return new Map();
   }
 }
 
@@ -23,13 +26,15 @@ function rememberFolds(root, storage) {
   const report = root.dataset.key;
   const parts = Array.from(root.querySelectorAll("details[data-fold]"));
   const rendered = new Map(parts.map((d) => [d.dataset.fold, d.open]));
-  const flipped = readFlipped(storage, report);
+  const stored = readFolds(storage, report);
   for (const details of parts) {
-    if (flipped.has(details.dataset.fold)) details.open = !rendered.get(details.dataset.fold);
+    if (stored.has(details.dataset.fold)) details.open = stored.get(details.dataset.fold);
     details.addEventListener("toggle", () => {
-      const now = parts
-        .filter((d) => d.open !== rendered.get(d.dataset.fold))
-        .map((d) => d.dataset.fold);
+      const now = Object.fromEntries(
+        parts
+          .filter((d) => d.open !== rendered.get(d.dataset.fold))
+          .map((d) => [d.dataset.fold, d.open]),
+      );
       try {
         storage.setItem(foldedKey(report), JSON.stringify(now));
       } catch {
@@ -82,5 +87,5 @@ if (typeof document !== "undefined") {
   });
 }
 if (typeof module !== "undefined") {
-  module.exports = { check, readFlipped, rememberFolds };
+  module.exports = { check, readFolds, rememberFolds };
 }
