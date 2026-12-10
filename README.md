@@ -14,6 +14,12 @@ analysis, its findings first and its statistics folded below. Every uploaded fil
 page of its own. The report downloads as **JSON** or **PDF**; the PDF holds the report
 page, not the pages per file.
 
+![Report page of the demo file: the verdict, error counts per analysis, the files with
+errors, then the first section with its findings](docs/images/report-page.png)
+
+![Page of one uploaded file: its error locations per analysis, the findings that concern
+it](docs/images/file-page.png)
+
 ### Schema check
 
 Validate every file against the official AAS JSON and XML schemas (metamodel V3.0, V3.1,
