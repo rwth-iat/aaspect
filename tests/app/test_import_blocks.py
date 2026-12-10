@@ -54,7 +54,7 @@ class TestImportBlocks(unittest.TestCase):
         self.assertEqual(repeated.rows, (("x", "Submodel", 2),))
         self.assertEqual(concepts.columns, ("Id", "Documents"))
         self.assertEqual(concepts.rows, (("cd", 3),))
-        self.assertIn("concept descriptions (1 of 1 ", concepts.title)
+        self.assertEqual(concepts.title, "Repeated concept descriptions (1 of 1)")
         self.assertEqual(
             failure,
             Finding(

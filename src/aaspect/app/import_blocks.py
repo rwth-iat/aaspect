@@ -49,8 +49,8 @@ def _repeated(occurrences: tuple[Occurrence, ...]) -> tuple[Table, Table]:
     concepts = [o for o in repeated if o.kind == _CONCEPT]
     others = [o for o in repeated if o.kind != _CONCEPT]
     return (
-        _repeated_table("Most repeated objects", others, ("Id", "Type", "Documents")),
-        _repeated_table("Most repeated concept descriptions", concepts, ("Id", "Documents")),
+        _repeated_table("Repeated objects", others, ("Id", "Type", "Documents")),
+        _repeated_table("Repeated concept descriptions", concepts, ("Id", "Documents")),
     )
 
 
@@ -58,7 +58,7 @@ def _repeated_table(title: str, repeated: list[Occurrence], columns: tuple[str, 
     shown = repeated[:_MAX_REPEATED_ROWS]
     with_kind = "Type" in columns
     return Table(
-        f"{title} ({len(shown)} of {len(repeated)} in more than one document)",
+        f"{title} ({len(shown)} of {len(repeated)})",
         columns,
         tuple(
             (o.original, o.kind, o.documents) if with_kind else (o.original, o.documents)

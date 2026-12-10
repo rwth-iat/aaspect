@@ -45,8 +45,7 @@ def submodel_tables(
         rows.append(((shown, name, origin), count))
     return (
         grouped(
-            "Submodels by origin: the template their semanticId names, else the dictionary"
-            " of the identifier",
+            "Submodels by origin (template, else dictionary)",
             "Origin",
             origins,
             tally.total,

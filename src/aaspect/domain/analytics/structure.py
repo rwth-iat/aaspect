@@ -68,7 +68,7 @@ def attribute_table(uses: tuple[AttributeUse, ...]) -> Table:
 def text_value_table(sizes: CorpusSizes) -> Table:
     both = sizes.multi_language_properties + sizes.string_properties
     return Table(
-        "Text values: MultiLanguageProperty or Property of valueType xs:string",
+        "Text values by element",
         ("Element", "Count", "Share (%)"),
         (
             (
