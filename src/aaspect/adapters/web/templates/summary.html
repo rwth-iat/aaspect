@@ -1,0 +1,60 @@
+{% set failing = summary.failing | length %}
+<section class="panel summary" id="summary" aria-label="Summary">
+  <div class="verdict">
+    <div class="ring {{ "ring-pending" if not (report.finished and summary.complete) else ("ring-pass" if summary.clean else "ring-fail") }}">
+      <span class="ring-number">{{ summary.passing }}</span><span class="ring-of">of {{ summary.files }} {{ "without listed errors" if summary.unlisted else "pass" }}</span>
+    </div>
+    <div>
+      <h2>{% if failing %}{{ failing }} file{{ "s" if failing != 1 }} with errors{% elif summary.unplaced %}Errors found{% elif report.finished and summary.complete %}No errors found{% else %}No errors found so far{% endif %}</h2>
+      {% if summary.unlisted %}
+      <p class="meta">{{ summary.unlisted | join(" and ") }} name{{ "s" if summary.unlisted | length == 1 }} only one file per error, so other files holding the same content may be affected too.</p>
+      {% endif %}
+      {% if summary.unplaced %}<p class="unplaced">{{ summary.unplaced }} error finding{{ "s" if summary.unplaced != 1 }} name{{ "s" if summary.unplaced == 1 }} no file and count{{ "s" if summary.unplaced == 1 }} against the whole corpus.</p>{% endif %}
+      {% if report.finished and not summary.complete %}
+      <p class="hint">Not every analysis completed, so files without errors here may still have some.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Counts of findings, as the sidebar shows them: one finding groups every place where a rule fails. #}
+  <div class="table-wrap tally-wrap">
+  <table class="tally">
+    <thead><tr><th>Analysis</th><th class="number">Errors</th><th class="number">Warnings</th><th class="number">Notes</th></tr></thead>
+    <tbody>
+      {% for tally in summary.sections %}
+      <tr>
+        <td>{% if export is defined %}{{ tally.title }}{% else %}<a href="#section-{{ tally.key }}">{{ tally.title }}</a>{% endif %}</td>
+        {% if tally.status.value == "completed" %}
+        {% for count in (tally.errors, tally.warnings, tally.notes) %}
+        <td class="number{{ " zero" if not count }}{{ " has-errors" if count and loop.first }}">{{ count }}</td>
+        {% endfor %}
+        {% else %}
+        <td class="number" colspan="3"><span class="status status-{{ tally.status.value }}">{{ tally.status.value | replace("_", " ") }}</span></td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  {% if summary.failing %}
+  <h3>Files with errors <span class="hint">a finding counts once per location</span></h3>
+  <div class="table-wrap">
+  <table class="files">
+    <thead><tr><th>File</th><th>Error locations by analysis</th><th class="number">Errors</th><th class="number">Warnings</th></tr></thead>
+    <tbody data-collapse>
+      {% for issues in summary.failing[:max_rows] %}
+      <tr>
+        <td class="file">{% if export is defined %}{{ issues.file }}{% else %}<a href="/reports/{{ key }}/files/{{ issues.index }}">{{ issues.file }}</a>{% endif %}</td>
+        <td><span class="pills">{% for title, count in issues.errors %}<span class="pill">{{ title }} <b>{{ count }}</b></span>{% endfor %}</span></td>
+        <td class="number">{{ issues.total }}</td>
+        <td class="number">{{ issues.warnings or "–" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if failing > max_rows %}<p class="more">{{ failing - max_rows }} more files in the JSON download.</p>{% endif %}
+  {% endif %}
+
+</section>

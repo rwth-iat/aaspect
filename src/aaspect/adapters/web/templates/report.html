@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Report – AASpect{% endblock %}
+{% block head %}<script src="/static/report.js" defer></script>
+<script src="/static/tables.js" defer></script>{% endblock %}
+{% block layout %}dashboard{% endblock %}
+{% block content %}
+{% import "blocks.html" as blocks with context %}
+{% if export is not defined %}
+<aside class="sidebar">
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    {% for section in report.sections %}
+    <li><a href="#section-{{ section.key }}">{% if section.status.value != "completed" %}<span class="dot status-{{ section.status.value }}" role="img" aria-label="{{ section.status.value | replace("_", " ") }}" title="{{ section.status.value | replace("_", " ") }}"></span>{% endif %}{{ section.title }}{% set errors = section.blocks | select("finding") | selectattr("severity.value", "equalto", "error") | list | length %}{% if errors %}<span class="badge" title="{{ errors }} error finding{{ "s" if errors != 1 }}">{{ errors }}</span>{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+  {% include "nav_files.html" %}
+  {% for extension in downloads %}
+  {% if report.finished %}
+  <a class="download" href="/reports/{{ key }}/report.{{ extension }}">Download {{ extension | upper }}</a>
+  {% else %}
+  {# Not a link: nothing to click until the report stops changing. #}
+  <span class="download disabled" aria-disabled="true" title="Offered once the analysis has finished">Download {{ extension | upper }}</span>
+  {% endif %}
+  {% endfor %}
+</aside>
+{% endif %}
+
+<div id="report" class="content" data-key="{{ key }}" data-state="{{ state }}" data-finished="{{ "true" if report.finished else "false" }}">
+<header class="report-head">
+  <h1>Report</h1>
+  {% set uploaded = report.files | length %}
+  {% set off = report.sections | selectattr("status.value", "equalto", "not_configured") | list | length %}
+  <dl class="title-block">
+    <div><dt>Uploaded file{{ "s" if uploaded != 1 }}</dt><dd>{{ uploaded }}</dd></div>
+    <div><dt>Steps completed</dt><dd>{{ report.sections | selectattr("status.value", "equalto", "completed") | list | length }} of {{ report.sections | length }}</dd></div>
+    {% if off %}<div><dt>Not configured</dt><dd>{{ off }}</dd></div>{% endif %}
+    <div><dt>AASpect</dt><dd>{{ report.aaspect_version }}</dd></div>
+  </dl>
+</header>
+{% if not report.finished %}
+<p class="hint print-only">The analysis had not finished when this was printed.</p>
+{% endif %}
+{% if not report.finished and export is not defined %}
+<p class="running">● The analysis is still running. This page updates when a step finishes.</p>
+<noscript><p class="hint">Without JavaScript, reload the page to see progress.</p></noscript>
+{% endif %}
+
+{% include "summary.html" %}
+
+{% for section in report.sections %}
+<section class="panel section" id="section-{{ section.key }}">
+<details open data-section="{{ section.key }}" data-fold="{{ section.key }}">
+  <summary><h2>{{ section.title }}</h2>{% if section.status.value != "completed" %}<span class="status status-{{ section.status.value }}">{{ section.status.value | replace("_", " ") }}</span>{% endif %}</summary>
+  {% if section.reason %}<p class="reason">{{ section.reason }}</p>{% endif %}
+  {% if export is defined %}
+  {# On paper every finding prints open, so a few of each keep a rule to a page or two; the JSON has all. #}
+  {{ blocks.contents(section, max_rows, 5, max_findings=20) }}
+  {% else %}
+  {{ blocks.contents(section, max_rows, max_locations) }}
+  {% endif %}
+</details>
+</section>
+{% endfor %}
+</div>
+{% endblock %}
