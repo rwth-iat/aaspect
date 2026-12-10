@@ -2,7 +2,7 @@
 
 Tool for analysing corpora of Asset Administration Shells (AASX/JSON/XML): schema validation, metamodel constraint checks as SQL on PostgreSQL (one schema per analysis, graph mapped by [neo4aas](https://github.com/rwth-iat/neo4aas)), analytics, submodel template conformance, results as JSON/PDF in a web UI.
 
-Planned scope is authoritative in `README.md` — cite it, do not restate it. Most of it is not built yet.
+Scope is authoritative in `README.md` — cite it, do not restate it.
 Past decisions: `docs/decisions/` (created with the first ADR).
 
 ## Hard rules
