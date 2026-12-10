@@ -17,8 +17,8 @@ page, not the pages per file.
 ![Report page of the demo file: the verdict, error counts per analysis, the files with
 errors, then the first section with its findings](docs/images/report-page.png)
 
-![Page of one uploaded file: its error locations per analysis, the findings that concern
-it](docs/images/file-page.png)
+![Analytics of the demo file: object counts, nesting depth, and the shares of text
+values, submodel origins and semanticId schemes and dictionaries](docs/images/analytics.png)
 
 ### Schema check
 
