@@ -116,6 +116,20 @@ class TestTemplates(unittest.TestCase):
         self.assertIn('<span class="score-counts">errors <b>7</b> · notes <b>2</b></span>', html)
         self.assertIn('<span class="tag">IDTA</span>', html)
 
+    def test_a_share_of_one_part_reads_as_a_line_not_as_figures(self) -> None:
+        table = Table(
+            "Dictionaries",
+            ("Dictionary", "Count", "Share (%)"),
+            (("Other", 2, 100.0),),
+            TableKind.SHARES,
+        )
+        section = Section("analytics", "Analytics", SectionStatus.COMPLETED, (table,))
+        html = _report_html(Report("0.1.0", ("a.json",), (section,)))
+        self.assertIn(
+            '<span class="bar-name">Other</span>: 2 <span class="bar-meta">(100.0 %)</span>', html
+        )
+        self.assertNotIn('<dl class="figures">', html)
+
     def test_only_the_file_column_links_to_file_pages(self) -> None:
         table = Table(
             "Per file",

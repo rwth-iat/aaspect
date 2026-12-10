@@ -28,6 +28,10 @@
 <h3>{{ block.title }}</h3>
 {% if kind == "empty" %}
 <p class="empty">No rows.</p>
+{% elif kind == "figures" and block.kind == "shares" %}
+{# One part holding the whole: as big figures it would read like a headline number. #}
+{% set row = block.rows[0] %}
+<p class="single"><span class="bar-name">{{ row[0] }}</span>{% for cell in row[1:-2] %}<span class="tag">{{ cell }}</span>{% endfor %}: {{ row[-2] | number }} <span class="bar-meta">({{ row[-1] }} %)</span></p>
 {% elif kind == "figures" %}
 <dl class="figures">
   {% for column in block.columns %}
